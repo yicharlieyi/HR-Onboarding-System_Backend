@@ -1,5 +1,6 @@
 package com.beaconfire.housingservice.controller;
 
+import com.beaconfire.housingservice.dto.HouseRequest;
 import com.beaconfire.housingservice.entity.House;
 import com.beaconfire.housingservice.service.HouseService;
 import org.springframework.web.bind.annotation.*;
@@ -17,8 +18,8 @@ public class HouseController {
     }
 
     @PostMapping
-    public House createHouse(@RequestBody House house) {
-        return houseService.createHouse(house);
+    public House createHouse(@RequestBody HouseRequest request) {
+        return houseService.createHouse(request);
     }
 
     @GetMapping
