@@ -1,6 +1,7 @@
 package com.beaconfire.housingservice.service;
 
 import com.beaconfire.housingservice.dto.HouseRequest;
+import com.beaconfire.housingservice.dto.HouseResponse;
 import com.beaconfire.housingservice.entity.House;
 import com.beaconfire.housingservice.entity.Landlord;
 import com.beaconfire.housingservice.repository.HouseRepository;
@@ -21,7 +22,7 @@ public class HouseService {
         this.landlordRepository = landlordRepository;
     }
 
-    public House createHouse(HouseRequest request) {
+    public HouseResponse  createHouse(HouseRequest request) {
         House house = new House();
         house.setAddress(request.getAddress());
         house.setMaxOccupant(request.getMaxOccupant());
@@ -35,16 +36,22 @@ public class HouseService {
             house.setLandlord(landlord);
         }
 
-        return houseRepository.save(house);
+        House savedHouse = houseRepository.save(house);
+        return mapToHouseResponse(savedHouse);
     }
 
-    public List<House> getAllHouses() {
-        return houseRepository.findAll();
+    public List<HouseResponse> getAllHouses() {
+        return houseRepository.findAll()
+                .stream()
+                .map(this::mapToHouseResponse)
+                .toList();
     }
 
-    public House getHouseById(Long id) {
-        return houseRepository.findById(id)
+    public HouseResponse getHouseById(Long id) {
+        House house = houseRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("House not found with id: " + id));
+
+        return mapToHouseResponse(house);
     }
 
     public void deleteHouse(Long id) {
@@ -53,5 +60,31 @@ public class HouseService {
         }
 
         houseRepository.deleteById(id);
+    }
+
+    private HouseResponse mapToHouseResponse(House house) {
+        String landlordName = null;
+        Long landlordId = null;
+        String landlordEmail = null;
+        String landlordPhone = null;
+
+        if (house.getLandlord() != null) {
+            landlordId = house.getLandlord().getId();
+            landlordName = house.getLandlord().getFirstName() + " " + house.getLandlord().getLastName();
+            landlordEmail = house.getLandlord().getEmail();
+            landlordPhone = house.getLandlord().getCellPhone();
+        }
+
+        return HouseResponse.builder()
+                .id(house.getId())
+                .address(house.getAddress())
+                .maxOccupant(house.getMaxOccupant())
+                .landlordId(landlordId)
+                .landlordName(landlordName)
+                .landlordEmail(landlordEmail)
+                .landlordPhone(landlordPhone)
+                .createDate(house.getCreateDate())
+                .lastModificationDate(house.getLastModificationDate())
+                .build();
     }
 }
