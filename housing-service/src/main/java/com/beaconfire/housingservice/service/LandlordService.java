@@ -1,5 +1,7 @@
 package com.beaconfire.housingservice.service;
 
+import com.beaconfire.housingservice.dto.LandlordRequest;
+import com.beaconfire.housingservice.dto.LandlordResponse;
 import com.beaconfire.housingservice.entity.Landlord;
 import com.beaconfire.housingservice.repository.LandlordRepository;
 import org.springframework.stereotype.Service;
@@ -15,20 +17,33 @@ public class LandlordService {
         this.landlordRepository = landlordRepository;
     }
 
-    public Landlord createLandlord(Landlord landlord) {
-        return landlordRepository.save(landlord);
+    public LandlordResponse createLandlord(LandlordRequest request) {
+        Landlord landlord = Landlord.builder()
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
+                .email(request.getEmail())
+                .cellPhone(request.getCellPhone())
+                .build();
+
+        Landlord savedLandlord = landlordRepository.save(landlord);
+        return mapToLandlordResponse(savedLandlord);
     }
 
-    public List<Landlord> getAllLandlords() {
-        return landlordRepository.findAll();
+    public List<LandlordResponse> getAllLandlords() {
+        return landlordRepository.findAll()
+                .stream()
+                .map(this::mapToLandlordResponse)
+                .toList();
     }
 
-    public Landlord getLandlordById(Long id) {
-        return landlordRepository.findById(id)
+    public LandlordResponse getLandlordById(Long id) {
+        Landlord landlord = landlordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Landlord not found with id: " + id));
+
+        return mapToLandlordResponse(landlord);
     }
 
-    public Landlord updateLandlord(Long id, Landlord request) {
+    public LandlordResponse updateLandlord(Long id, LandlordRequest request) {
         Landlord landlord = landlordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Landlord not found with id: " + id));
 
@@ -37,7 +52,8 @@ public class LandlordService {
         landlord.setEmail(request.getEmail());
         landlord.setCellPhone(request.getCellPhone());
 
-        return landlordRepository.save(landlord);
+        Landlord updatedLandlord = landlordRepository.save(landlord);
+        return mapToLandlordResponse(updatedLandlord);
     }
 
     public void deleteLandlord(Long id) {
@@ -46,5 +62,17 @@ public class LandlordService {
         }
 
         landlordRepository.deleteById(id);
+    }
+
+    private LandlordResponse mapToLandlordResponse(Landlord landlord) {
+        return LandlordResponse.builder()
+                .id(landlord.getId())
+                .firstName(landlord.getFirstName())
+                .lastName(landlord.getLastName())
+                .email(landlord.getEmail())
+                .cellPhone(landlord.getCellPhone())
+                .createDate(landlord.getCreateDate())
+                .lastModificationDate(landlord.getLastModificationDate())
+                .build();
     }
 }

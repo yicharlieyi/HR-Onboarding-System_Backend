@@ -1,6 +1,7 @@
 package com.beaconfire.housingservice.controller;
 
-import com.beaconfire.housingservice.entity.Landlord;
+import com.beaconfire.housingservice.dto.LandlordRequest;
+import com.beaconfire.housingservice.dto.LandlordResponse;
 import com.beaconfire.housingservice.service.LandlordService;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,23 +18,24 @@ public class LandlordController {
     }
 
     @PostMapping
-    public Landlord createLandlord(@RequestBody Landlord landlord) {
-        return landlordService.createLandlord(landlord);
+    public LandlordResponse createLandlord(@RequestBody LandlordRequest request) {
+        return landlordService.createLandlord(request);
     }
 
     @GetMapping
-    public List<Landlord> getAllLandlords() {
+    public List<LandlordResponse> getAllLandlords() {
         return landlordService.getAllLandlords();
     }
 
     @GetMapping("/{id}")
-    public Landlord getLandlordById(@PathVariable Long id) {
+    public LandlordResponse getLandlordById(@PathVariable Long id) {
         return landlordService.getLandlordById(id);
     }
 
     @PutMapping("/{id}")
-    public Landlord updateLandlord(@PathVariable Long id, @RequestBody Landlord landlord) {
-        return landlordService.updateLandlord(id, landlord);
+    public LandlordResponse updateLandlord(@PathVariable Long id,
+                                           @RequestBody LandlordRequest request) {
+        return landlordService.updateLandlord(id, request);
     }
 
     @DeleteMapping("/{id}")
