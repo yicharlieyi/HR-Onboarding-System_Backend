@@ -22,9 +22,6 @@ public class House {
 
     private Integer maxOccupant;
 
-    @Column(length = 1000)
-    private String description;
-
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "landlord_id")
     private Landlord landlord;
