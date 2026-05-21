@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/housing/houses")
+@RequestMapping("/housing/houses")
 public class HouseController {
 
     private final HouseService houseService;

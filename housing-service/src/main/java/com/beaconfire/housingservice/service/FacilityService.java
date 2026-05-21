@@ -1,0 +1,99 @@
+package com.beaconfire.housingservice.service;
+
+import com.beaconfire.housingservice.dto.FacilityRequest;
+import com.beaconfire.housingservice.dto.FacilityResponse;
+import com.beaconfire.housingservice.entity.Facility;
+import com.beaconfire.housingservice.repository.FacilityRepository;
+import com.beaconfire.housingservice.repository.HouseRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class FacilityService {
+
+    private final FacilityRepository facilityRepository;
+    private final HouseRepository houseRepository;
+
+    public FacilityService(FacilityRepository facilityRepository,
+                           HouseRepository houseRepository) {
+        this.facilityRepository = facilityRepository;
+        this.houseRepository = houseRepository;
+    }
+
+    public FacilityResponse createFacility(FacilityRequest request) {
+        if (!houseRepository.existsById(request.getHouseId())) {
+            throw new RuntimeException("House not found with id: " + request.getHouseId());
+        }
+
+        Facility facility = Facility.builder()
+                .houseId(request.getHouseId())
+                .type(request.getType())
+                .description(request.getDescription())
+                .quantity(request.getQuantity())
+                .build();
+
+        Facility savedFacility = facilityRepository.save(facility);
+        return mapToFacilityResponse(savedFacility);
+    }
+
+    public List<FacilityResponse> getAllFacilities() {
+        return facilityRepository.findAll()
+                .stream()
+                .map(this::mapToFacilityResponse)
+                .toList();
+    }
+
+    public FacilityResponse getFacilityById(Long id) {
+        Facility facility = facilityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Facility not found with id: " + id));
+
+        return mapToFacilityResponse(facility);
+    }
+
+    public List<FacilityResponse> getFacilitiesByHouseId(Long houseId) {
+        if (!houseRepository.existsById(houseId)) {
+            throw new RuntimeException("House not found with id: " + houseId);
+        }
+
+        return facilityRepository.findByHouseId(houseId)
+                .stream()
+                .map(this::mapToFacilityResponse)
+                .toList();
+    }
+
+    public FacilityResponse updateFacility(Long id, FacilityRequest request) {
+        Facility facility = facilityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Facility not found with id: " + id));
+
+        if (!houseRepository.existsById(request.getHouseId())) {
+            throw new RuntimeException("House not found with id: " + request.getHouseId());
+        }
+
+        facility.setHouseId(request.getHouseId());
+        facility.setType(request.getType());
+        facility.setDescription(request.getDescription());
+        facility.setQuantity(request.getQuantity());
+
+        Facility updatedFacility = facilityRepository.save(facility);
+        return mapToFacilityResponse(updatedFacility);
+    }
+
+    public void deleteFacility(Long id) {
+        if (!facilityRepository.existsById(id)) {
+            throw new RuntimeException("Facility not found with id: " + id);
+        }
+
+        facilityRepository.deleteById(id);
+    }
+
+    private FacilityResponse mapToFacilityResponse(Facility facility) {
+        return FacilityResponse.builder()
+                .id(facility.getId())
+                .houseId(facility.getHouseId())
+                .type(facility.getType())
+                .description(facility.getDescription())
+                .quantity(facility.getQuantity())
+                .build();
+    }
+}
