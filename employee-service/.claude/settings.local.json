@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 20)"
+    ]
+  }
+}
