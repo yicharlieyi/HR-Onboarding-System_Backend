@@ -47,9 +47,10 @@ CREATE TABLE registration_tokens (
     token VARCHAR(255) NOT NULL,
     email VARCHAR(255),
     expiration_date DATETIME,
+    used_flag INT DEFAULT 0,
     create_by INT,
     create_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    last_modification_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP  ON UPDATE CURRENT_TIMESTAMP,
+    last_modification_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (create_by) REFERENCES users(id) ON DELETE RESTRICT
 );
 
@@ -72,12 +73,12 @@ VALUES
 (3, 2, 1, '2026-05-02 09:20:00', '2026-05-02 09:20:00'),
 (4, 2, 1, '2026-05-02 09:30:00', '2026-05-02 09:30:00');
 
-INSERT INTO registration_tokens (token, email, expiration_date, create_by, create_date, last_modification_date)
+INSERT INTO registration_tokens (token, email, expiration_date, used_flag, create_by, create_date, last_modification_date)
 VALUES
-('hradmintoken', 'hradmin@gmail.com', '2026-06-02 09:00:00', 1, '2026-05-01 09:00:00', '2026-05-01 09:00:00'),
-('alicetoken', 'alice@gmail.com', '2026-06-02 09:20:00', 1, '2026-05-01 09:20:00', '2026-05-01 09:20:00'),
-('bobtoken', 'bob@gmail.com', '2026-06-02 09:30:00', 1, '2026-05-01 09:30:00', '2026-05-01 09:30:00'),
-('charlietoken', 'charlie@gmail.com', '2026-06-02 09:40:00', 1, '2026-05-01 09:40:00', '2026-05-01 09:40:00');
+('hradmintoken', 'hradmin@gmail.com', '2026-06-02 09:00:00', 1, 1, '2026-05-01 09:00:00', '2026-05-01 09:00:00'),
+('alicetoken', 'alice@gmail.com', '2026-06-02 09:20:00', 1, 1, '2026-05-01 09:20:00', '2026-05-01 09:20:00'),
+('bobtoken', 'bob@gmail.com', '2026-06-02 09:30:00', 1, 1, '2026-05-01 09:30:00', '2026-05-01 09:30:00'),
+('charlietoken', 'charlie@gmail.com', '2026-06-02 09:40:00', 1, 1, '2026-05-01 09:40:00', '2026-05-01 09:40:00');
 
 -- ==========================================
 

@@ -26,6 +26,9 @@ public class RegistrationToken {
     @Column(name = "expiration_date")
     private LocalDateTime expirationDate;
 
+    @Column(name = "used_flag")
+    private Integer usedFlag;
+
     @ManyToOne
     @JoinColumn(name = "create_by")
     private User createBy;

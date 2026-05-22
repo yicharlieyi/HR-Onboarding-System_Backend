@@ -89,6 +89,7 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         registrationToken.setToken(token);
         registrationToken.setEmail(request.getEmail());
         registrationToken.setExpirationDate(expirationDate);
+        registrationToken.setUsedFlag(0);
         registrationToken.setCreateBy(hrUser);
         registrationToken.setCreateDate(LocalDateTime.now());
         registrationToken.setLastModificationDate(LocalDateTime.now());
@@ -162,6 +163,10 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
             throw new TokenExpiredException("Registration token has expired");
         }
 
+        if (regToken.getUsedFlag() == 1) {
+            throw new InvalidTokenException("Registration token has already been used");
+        }
+
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new UserAlreadyExistsException("Username already taken");
         }
@@ -189,5 +194,8 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         userRole.setCreateDate(LocalDateTime.now());
         userRole.setLastModificationDate(LocalDateTime.now());
         userRoleRepository.save(userRole);
+
+        regToken.setUsedFlag(1);
+        tokenRepository.save(regToken);
     }
 }
