@@ -8,9 +8,9 @@ import bf.backend.employee_service.dto.response.VisaStatusResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
-import bf.backend.employee_service.kafka.KafkaEventProducer;
 import bf.backend.employee_service.kafka.event.NotificationEvent;
 import bf.backend.employee_service.kafka.event.VisaWorkflowEvent;
+import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.mapper.DocumentMapper;
 import bf.backend.employee_service.mapper.VisaStatusMapper;
 import bf.backend.employee_service.repository.EmployeeRepository;
@@ -25,9 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,7 +43,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
     private final VisaStatusRepository visaStatusRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
     private final FileStorageService fileStorageService;
-    private final KafkaEventProducer kafkaEventProducer;
+    private final EmployeeEventPublisher employeeEventPublisher;
 
     // ── employee queries ──────────────────────────────────────────────────────
 
@@ -116,8 +117,8 @@ public class VisaStatusServiceImpl implements VisaStatusService {
 
         validateStepOrder(step, employee.getId());
 
-        String s3Key = fileStorageService.uploadFile(
-                file, "visa/stem-opt/" + employee.getId() + "/");
+        String s3Key = fileStorageService.upload(
+                file, "visa/stem-opt/" + employee.getId());
 
         PersonalDocument doc = new PersonalDocument();
         doc.setEmployee(employee);
@@ -132,13 +133,30 @@ public class VisaStatusServiceImpl implements VisaStatusService {
             activeVisa.setEndDate(eadEndDate);
         }
 
-        kafkaEventProducer.sendVisaWorkflowEvent(new VisaWorkflowEvent(
-                "STEM_OPT_DOCUMENT_UPLOADED",
+        // I-983 stays internal; only government documents trigger the workflow service
+        String workflowEventType = toVisaWorkflowEventType(step);
+        if (workflowEventType != null) {
+            employeeEventPublisher.publishVisaWorkflowEvent(new VisaWorkflowEvent(
+                    employee.getId(),
+                    workflowEventType,
+                    s3Key,
+                    System.currentTimeMillis(),
+                    Map.of("visaStatusId", activeVisa.getId(), "step", step.name())
+            ));
+        }
+
+        String nextStepName = step.next() != null ? step.next().name() : "AWAITING_HR_REVIEW";
+        employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
                 employee.getId(),
-                employee.getUserId(),
-                activeVisa.getId(),
-                step,
-                LocalDateTime.now()
+                employee.getEmail(),
+                "STEM_OPT_STEP_NEXT",
+                "OPT STEM: " + step.name() + " received — next: " + nextStepName,
+                Map.of(
+                        "employeeName", employee.getFirstName() + " " + employee.getLastName(),
+                        "completedStep", step.name(),
+                        "nextStep", nextStepName
+                ),
+                System.currentTimeMillis()
         ));
 
         return VisaStatusMapper.toResponse(visaStatusRepository.save(activeVisa));
@@ -201,17 +219,30 @@ public class VisaStatusServiceImpl implements VisaStatusService {
         }
 
         VisaStatus saved = visaStatusRepository.save(visa);
-
-        // TODO: publish NotificationEvent to 'notification-events' once employee email is accessible
         Employee emp = visa.getEmployee();
-        kafkaEventProducer.sendNotificationEvent(new NotificationEvent(
-                "VISA_REVIEWED",
+        boolean approved = req.status() == ApplicationStatus.APPROVED;
+        String feedback = Objects.requireNonNullElse(req.hrFeedback(), "");
+
+        employeeEventPublisher.publishVisaWorkflowEvent(new VisaWorkflowEvent(
                 emp.getId(),
-                emp.getUserId(),
-                visaStatusId,
-                req.status(),
-                req.hrFeedback(),
-                LocalDateTime.now()
+                approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
+                null,
+                System.currentTimeMillis(),
+                Map.of("visaStatusId", visaStatusId, "hrFeedback", feedback)
+        ));
+
+        employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
+                emp.getId(),
+                emp.getEmail(),
+                approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
+                approved
+                        ? "Your OPT STEM application has been approved"
+                        : "Your OPT STEM application has been rejected",
+                Map.of(
+                        "employeeName", emp.getFirstName() + " " + emp.getLastName(),
+                        "hrFeedback", feedback
+                ),
+                System.currentTimeMillis()
         ));
 
         return VisaStatusMapper.toResponse(saved);
@@ -248,5 +279,14 @@ public class VisaStatusServiceImpl implements VisaStatusService {
             }
         }
         return current;
+    }
+
+    private static String toVisaWorkflowEventType(StemOptStep step) {
+        return switch (step) {
+            case I_20 -> "I20_UPLOADED";
+            case OPT_RECEIPT -> "OPT_RECEIPT_UPLOADED";
+            case OPT_EAD -> "OPT_EAD_UPLOADED";
+            default -> null; // I_983 is an internal employer form, not forwarded to workflow service
+        };
     }
 }

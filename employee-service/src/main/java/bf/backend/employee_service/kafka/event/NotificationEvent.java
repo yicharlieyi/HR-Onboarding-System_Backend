@@ -1,15 +1,15 @@
 package bf.backend.employee_service.kafka.event;
 
-import bf.backend.employee_service.entity.ApplicationStatus;
+import java.util.Map;
 
-import java.time.LocalDateTime;
-
+// notificationType values: ONBOARDING_APPROVED, ONBOARDING_REJECTED,
+//                          STEM_OPT_STEP_NEXT, STEM_OPT_APPROVED, STEM_OPT_REJECTED,
+//                          REGISTRATION_TOKEN
 public record NotificationEvent(
-        String eventType,
         Long employeeId,
-        Long userId,
-        Long applicationId,
-        ApplicationStatus status,
-        String hrFeedback,
-        LocalDateTime reviewedAt
+        String employeeEmail,
+        String notificationType,
+        String subject,
+        Map<String, Object> templateData,
+        Long timestampMillis
 ) {}

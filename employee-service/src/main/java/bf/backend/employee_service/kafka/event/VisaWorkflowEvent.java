@@ -1,14 +1,13 @@
 package bf.backend.employee_service.kafka.event;
 
-import bf.backend.employee_service.entity.StemOptStep;
+import java.util.Map;
 
-import java.time.LocalDateTime;
-
+// eventType values: I20_UPLOADED, OPT_RECEIPT_UPLOADED, OPT_EAD_UPLOADED,
+//                   STEM_OPT_APPROVED, STEM_OPT_REJECTED
 public record VisaWorkflowEvent(
-        String eventType,
         Long employeeId,
-        Long userId,
-        Long visaStatusId,
-        StemOptStep step,
-        LocalDateTime occurredAt
+        String eventType,
+        String documentS3Key,
+        Long timestampMillis,
+        Map<String, Object> metadata
 ) {}

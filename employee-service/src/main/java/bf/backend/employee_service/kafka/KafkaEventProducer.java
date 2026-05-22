@@ -4,9 +4,9 @@ import bf.backend.employee_service.kafka.event.NotificationEvent;
 import bf.backend.employee_service.kafka.event.VisaWorkflowEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.stereotype.Component;
 
-@Component
+/** @deprecated replaced by {@link bf.backend.employee_service.kafka.producer.EmployeeEventPublisher} */
+@Deprecated
 @RequiredArgsConstructor
 public class KafkaEventProducer {
 

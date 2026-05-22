@@ -6,8 +6,8 @@ import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
-import bf.backend.employee_service.kafka.KafkaEventProducer;
 import bf.backend.employee_service.kafka.event.NotificationEvent;
+import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.mapper.*;
 import bf.backend.employee_service.repository.*;
 import bf.backend.employee_service.service.OnboardingService;
@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,7 +31,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final EmployeeRepository employeeRepository;
     private final OnboardingApplicationRepository onboardingApplicationRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
-    private final KafkaEventProducer kafkaEventProducer;
+    private final EmployeeEventPublisher employeeEventPublisher;
 
     // ── queries ──────────────────────────────────────────────────────────────
 
@@ -211,14 +213,20 @@ public class OnboardingServiceImpl implements OnboardingService {
 
     private void emitNotification(OnboardingApplication application) {
         Employee employee = application.getEmployee();
-        kafkaEventProducer.sendNotificationEvent(new NotificationEvent(
-                "ONBOARDING_REVIEWED",
+        boolean approved = application.getStatus() == ApplicationStatus.APPROVED;
+
+        employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
                 employee.getId(),
-                employee.getUserId(),
-                application.getId(),
-                application.getStatus(),
-                application.getHrFeedback(),
-                application.getReviewedAt()
+                employee.getEmail(),
+                approved ? "ONBOARDING_APPROVED" : "ONBOARDING_REJECTED",
+                approved
+                        ? "Your onboarding application has been approved"
+                        : "Your onboarding application requires updates",
+                Map.of(
+                        "employeeName", employee.getFirstName() + " " + employee.getLastName(),
+                        "hrFeedback", Objects.requireNonNullElse(application.getHrFeedback(), "")
+                ),
+                System.currentTimeMillis()
         ));
     }
 }
