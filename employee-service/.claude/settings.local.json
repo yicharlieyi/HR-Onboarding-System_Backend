@@ -4,7 +4,12 @@
       "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 20)",
       "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw.cmd compile -q 2>&1 | Select-Object -Last 10)",
       "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 15)",
-      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 12)"
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 12)",
+      "PowerShell(cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; $env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; .\\\\mvnw.cmd compile -q 2>&1)",
+      "PowerShell(cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; $env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; .\\\\mvnw.cmd compile 2>&1 | Select-String \"source files\")",
+      "PowerShell(cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; $env:JAVA_HOME=\"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; .\\\\mvnw.cmd compile -q 2>&1 | Select-Object -Last 30)",
+      "PowerShell(cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; $env:JAVA_HOME=\"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 20)",
+      "PowerShell(cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; $env:JAVA_HOME=\"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; .\\\\mvnw.cmd compile 2>&1 | Select-Object -Last 25)"
     ]
   }
 }

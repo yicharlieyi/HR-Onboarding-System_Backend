@@ -13,4 +13,6 @@ public interface VisaStatusRepository extends JpaRepository<VisaStatus, Long> {
     Optional<VisaStatus> findByEmployeeIdAndActiveFlagTrue(Long employeeId);
 
     List<VisaStatus> findByEmployeeIdOrderByLastModificationDateDesc(Long employeeId);
+
+    List<VisaStatus> findAllByActiveFlagTrue();
 }
