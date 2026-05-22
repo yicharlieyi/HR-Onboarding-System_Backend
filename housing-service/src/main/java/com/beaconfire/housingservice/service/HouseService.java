@@ -1,12 +1,23 @@
 package com.beaconfire.housingservice.service;
 
+import com.beaconfire.housingservice.dto.FacilityReportResponse;
+import com.beaconfire.housingservice.dto.FacilityResponse;
+import com.beaconfire.housingservice.dto.HouseDetailResponse;
 import com.beaconfire.housingservice.dto.HouseRequest;
 import com.beaconfire.housingservice.dto.HouseResponse;
+import com.beaconfire.housingservice.entity.Facility;
+import com.beaconfire.housingservice.entity.FacilityReport;
 import com.beaconfire.housingservice.entity.House;
 import com.beaconfire.housingservice.entity.Landlord;
 import com.beaconfire.housingservice.exception.ResourceNotFoundException;
+import com.beaconfire.housingservice.repository.FacilityReportRepository;
+import com.beaconfire.housingservice.repository.FacilityRepository;
 import com.beaconfire.housingservice.repository.HouseRepository;
 import com.beaconfire.housingservice.repository.LandlordRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,11 +27,17 @@ public class HouseService {
 
     private final HouseRepository houseRepository;
     private final LandlordRepository landlordRepository;
+    private final FacilityRepository facilityRepository;
+    private final FacilityReportRepository facilityReportRepository;
 
     public HouseService(HouseRepository houseRepository,
-                        LandlordRepository landlordRepository) {
+                        LandlordRepository landlordRepository,
+                        FacilityRepository facilityRepository,
+                        FacilityReportRepository facilityReportRepository) {
         this.houseRepository = houseRepository;
         this.landlordRepository = landlordRepository;
+        this.facilityRepository = facilityRepository;
+        this.facilityReportRepository = facilityReportRepository;
     }
 
     public HouseResponse  createHouse(HouseRequest request) {
@@ -53,6 +70,36 @@ public class HouseService {
                 .orElseThrow(() -> new ResourceNotFoundException("House not found with id: " + id));
 
         return mapToHouseResponse(house);
+    }
+
+    public HouseDetailResponse getHouseDetails(Long id) {
+        House house = getHouseOrThrow(id);
+
+        List<FacilityResponse> facilities = facilityRepository.findByHouse_Id(id)
+                .stream()
+                .map(this::mapToFacilityResponse)
+                .toList();
+
+        List<FacilityReportResponse> recentReports = facilityReportRepository
+                .findTop5ByFacility_House_IdOrderByCreateDateDesc(id)
+                .stream()
+                .map(this::mapToFacilityReportResponse)
+                .toList();
+
+        return mapToHouseDetailResponse(house, facilities, recentReports);
+    }
+
+    public Page<FacilityReportResponse> getFacilityReportsByHouseId(Long houseId, int page, int size) {
+        getHouseOrThrow(houseId);
+
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 3), 5),
+                Sort.by(Sort.Direction.DESC, "createDate")
+        );
+
+        return facilityReportRepository.findByFacility_House_Id(houseId, pageable)
+                .map(this::mapToFacilityReportResponse);
     }
 
     public HouseResponse updateHouse(Long id, HouseRequest request) {
@@ -102,5 +149,63 @@ public class HouseService {
                 .createDate(house.getCreateDate())
                 .lastModificationDate(house.getLastModificationDate())
                 .build();
+    }
+
+    private HouseDetailResponse mapToHouseDetailResponse(House house,
+                                                         List<FacilityResponse> facilities,
+                                                         List<FacilityReportResponse> recentReports) {
+        String landlordName = null;
+        Long landlordId = null;
+        String landlordEmail = null;
+        String landlordPhone = null;
+
+        if (house.getLandlord() != null) {
+            landlordId = house.getLandlord().getId();
+            landlordName = house.getLandlord().getFirstName() + " " + house.getLandlord().getLastName();
+            landlordEmail = house.getLandlord().getEmail();
+            landlordPhone = house.getLandlord().getCellPhone();
+        }
+
+        return HouseDetailResponse.builder()
+                .id(house.getId())
+                .address(house.getAddress())
+                .maxOccupant(house.getMaxOccupant())
+                .landlordId(landlordId)
+                .landlordName(landlordName)
+                .landlordEmail(landlordEmail)
+                .landlordPhone(landlordPhone)
+                .facilities(facilities)
+                .recentReports(recentReports)
+                .createDate(house.getCreateDate())
+                .lastModificationDate(house.getLastModificationDate())
+                .build();
+    }
+
+    private FacilityResponse mapToFacilityResponse(Facility facility) {
+        return FacilityResponse.builder()
+                .id(facility.getId())
+                .houseId(facility.getHouse().getId())
+                .type(facility.getType())
+                .description(facility.getDescription())
+                .quantity(facility.getQuantity())
+                .build();
+    }
+
+    private FacilityReportResponse mapToFacilityReportResponse(FacilityReport report) {
+        return FacilityReportResponse.builder()
+                .id(report.getId())
+                .facilityId(report.getFacility().getId())
+                .employeeId(report.getEmployeeId())
+                .title(report.getTitle())
+                .description(report.getDescription())
+                .status(report.getStatus())
+                .createDate(report.getCreateDate())
+                .lastModificationDate(report.getLastModificationDate())
+                .build();
+    }
+
+    private House getHouseOrThrow(Long id) {
+        return houseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("House not found with id: " + id));
     }
 }

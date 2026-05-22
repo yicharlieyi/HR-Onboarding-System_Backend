@@ -2,6 +2,7 @@ package com.beaconfire.housingservice.service;
 
 import com.beaconfire.housingservice.dto.FacilityReportDetailRequest;
 import com.beaconfire.housingservice.dto.FacilityReportDetailResponse;
+import com.beaconfire.housingservice.entity.FacilityReport;
 import com.beaconfire.housingservice.entity.FacilityReportDetail;
 import com.beaconfire.housingservice.exception.ResourceNotFoundException;
 import com.beaconfire.housingservice.repository.FacilityReportDetailRepository;
@@ -23,12 +24,10 @@ public class FacilityReportDetailService {
     }
 
     public FacilityReportDetailResponse createDetail(FacilityReportDetailRequest request) {
-        if (!reportRepository.existsById(request.getFacilityReportId())) {
-            throw new ResourceNotFoundException("Facility report not found with id: " + request.getFacilityReportId());
-        }
+        FacilityReport report = getReportOrThrow(request.getFacilityReportId());
 
         FacilityReportDetail detail = FacilityReportDetail.builder()
-                .facilityReportId(request.getFacilityReportId())
+                .facilityReport(report)
                 .employeeId(request.getEmployeeId())
                 .comment(request.getComment())
                 .build();
@@ -56,7 +55,7 @@ public class FacilityReportDetailService {
             throw new ResourceNotFoundException("Facility report not found with id: " + reportId);
         }
 
-        return detailRepository.findByFacilityReportId(reportId)
+        return detailRepository.findByFacilityReport_Id(reportId)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -73,11 +72,9 @@ public class FacilityReportDetailService {
         FacilityReportDetail detail = detailRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility report detail not found with id: " + id));
 
-        if (!reportRepository.existsById(request.getFacilityReportId())) {
-            throw new ResourceNotFoundException("Facility report not found with id: " + request.getFacilityReportId());
-        }
+        FacilityReport report = getReportOrThrow(request.getFacilityReportId());
 
-        detail.setFacilityReportId(request.getFacilityReportId());
+        detail.setFacilityReport(report);
         detail.setEmployeeId(request.getEmployeeId());
         detail.setComment(request.getComment());
 
@@ -96,11 +93,16 @@ public class FacilityReportDetailService {
     private FacilityReportDetailResponse mapToResponse(FacilityReportDetail detail) {
         return FacilityReportDetailResponse.builder()
                 .id(detail.getId())
-                .facilityReportId(detail.getFacilityReportId())
+                .facilityReportId(detail.getFacilityReport().getId())
                 .employeeId(detail.getEmployeeId())
                 .comment(detail.getComment())
                 .createDate(detail.getCreateDate())
                 .lastModificationDate(detail.getLastModificationDate())
                 .build();
+    }
+
+    private FacilityReport getReportOrThrow(Long reportId) {
+        return reportRepository.findById(reportId)
+                .orElseThrow(() -> new ResourceNotFoundException("Facility report not found with id: " + reportId));
     }
 }

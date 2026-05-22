@@ -16,12 +16,16 @@ public class Facility {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long houseId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "house_id", nullable = false)
+    private House house;
 
+    @Column(nullable = false)
     private String type;
 
     @Column(length = 1000)
     private String description;
 
+    @Column(nullable = false)
     private Integer quantity;
 }

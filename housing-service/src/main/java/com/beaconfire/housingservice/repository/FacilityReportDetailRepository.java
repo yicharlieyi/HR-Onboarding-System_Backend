@@ -9,7 +9,9 @@ import java.util.List;
 @Repository
 public interface FacilityReportDetailRepository extends JpaRepository<FacilityReportDetail, Long> {
 
-    List<FacilityReportDetail> findByFacilityReportId(Long facilityReportId);
+    List<FacilityReportDetail> findByFacilityReport_Id(Long facilityReportId);
+
+    List<FacilityReportDetail> findByFacilityReport_IdOrderByCreateDateAsc(Long facilityReportId);
 
     List<FacilityReportDetail> findByEmployeeId(Long employeeId);
 }

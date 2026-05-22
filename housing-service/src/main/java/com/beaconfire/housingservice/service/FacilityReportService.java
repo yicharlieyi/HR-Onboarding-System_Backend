@@ -1,10 +1,15 @@
 package com.beaconfire.housingservice.service;
 
+import com.beaconfire.housingservice.dto.FacilityReportDetailResponse;
 import com.beaconfire.housingservice.dto.FacilityReportRequest;
 import com.beaconfire.housingservice.dto.FacilityReportResponse;
+import com.beaconfire.housingservice.dto.FacilityReportWithDetailsResponse;
+import com.beaconfire.housingservice.entity.Facility;
 import com.beaconfire.housingservice.entity.FacilityReport;
+import com.beaconfire.housingservice.entity.FacilityReportDetail;
 import com.beaconfire.housingservice.entity.ReportStatus;
 import com.beaconfire.housingservice.exception.ResourceNotFoundException;
+import com.beaconfire.housingservice.repository.FacilityReportDetailRepository;
 import com.beaconfire.housingservice.repository.FacilityRepository;
 import com.beaconfire.housingservice.repository.FacilityReportRepository;
 import org.springframework.stereotype.Service;
@@ -16,20 +21,21 @@ public class FacilityReportService {
 
     private final FacilityReportRepository facilityReportRepository;
     private final FacilityRepository facilityRepository;
+    private final FacilityReportDetailRepository detailRepository;
 
     public FacilityReportService(FacilityReportRepository facilityReportRepository,
-                                 FacilityRepository facilityRepository) {
+                                 FacilityRepository facilityRepository,
+                                 FacilityReportDetailRepository detailRepository) {
         this.facilityReportRepository = facilityReportRepository;
         this.facilityRepository = facilityRepository;
+        this.detailRepository = detailRepository;
     }
 
     public FacilityReportResponse createFacilityReport(FacilityReportRequest request) {
-        if (!facilityRepository.existsById(request.getFacilityId())) {
-            throw new ResourceNotFoundException("Facility not found with id: " + request.getFacilityId());
-        }
+        Facility facility = getFacilityOrThrow(request.getFacilityId());
 
         FacilityReport report = FacilityReport.builder()
-                .facilityId(request.getFacilityId())
+                .facility(facility)
                 .employeeId(request.getEmployeeId())
                 .title(request.getTitle())
                 .description(request.getDescription())
@@ -54,12 +60,34 @@ public class FacilityReportService {
         return mapToFacilityReportResponse(report);
     }
 
+    public FacilityReportWithDetailsResponse getFacilityReportWithDetails(Long id) {
+        FacilityReport report = getReportOrThrow(id);
+
+        List<FacilityReportDetailResponse> comments = detailRepository
+                .findByFacilityReport_IdOrderByCreateDateAsc(id)
+                .stream()
+                .map(this::mapToDetailResponse)
+                .toList();
+
+        return FacilityReportWithDetailsResponse.builder()
+                .id(report.getId())
+                .facilityId(report.getFacility().getId())
+                .employeeId(report.getEmployeeId())
+                .title(report.getTitle())
+                .description(report.getDescription())
+                .status(report.getStatus())
+                .createDate(report.getCreateDate())
+                .lastModificationDate(report.getLastModificationDate())
+                .comments(comments)
+                .build();
+    }
+
     public List<FacilityReportResponse> getFacilityReportsByFacilityId(Long facilityId) {
         if (!facilityRepository.existsById(facilityId)) {
             throw new ResourceNotFoundException("Facility not found with id: " + facilityId);
         }
 
-        return facilityReportRepository.findByFacilityId(facilityId)
+        return facilityReportRepository.findByFacility_Id(facilityId)
                 .stream()
                 .map(this::mapToFacilityReportResponse)
                 .toList();
@@ -93,11 +121,9 @@ public class FacilityReportService {
         FacilityReport report = facilityReportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility report not found with id: " + id));
 
-        if (!facilityRepository.existsById(request.getFacilityId())) {
-            throw new ResourceNotFoundException("Facility not found with id: " + request.getFacilityId());
-        }
+        Facility facility = getFacilityOrThrow(request.getFacilityId());
 
-        report.setFacilityId(request.getFacilityId());
+        report.setFacility(facility);
         report.setEmployeeId(request.getEmployeeId());
         report.setTitle(request.getTitle());
         report.setDescription(request.getDescription());
@@ -117,13 +143,34 @@ public class FacilityReportService {
     private FacilityReportResponse mapToFacilityReportResponse(FacilityReport report) {
         return FacilityReportResponse.builder()
                 .id(report.getId())
-                .facilityId(report.getFacilityId())
+                .facilityId(report.getFacility().getId())
                 .employeeId(report.getEmployeeId())
                 .title(report.getTitle())
                 .description(report.getDescription())
                 .status(report.getStatus())
                 .createDate(report.getCreateDate())
                 .lastModificationDate(report.getLastModificationDate())
+                .build();
+    }
+
+    private Facility getFacilityOrThrow(Long facilityId) {
+        return facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new ResourceNotFoundException("Facility not found with id: " + facilityId));
+    }
+
+    private FacilityReport getReportOrThrow(Long reportId) {
+        return facilityReportRepository.findById(reportId)
+                .orElseThrow(() -> new ResourceNotFoundException("Facility report not found with id: " + reportId));
+    }
+
+    private FacilityReportDetailResponse mapToDetailResponse(FacilityReportDetail detail) {
+        return FacilityReportDetailResponse.builder()
+                .id(detail.getId())
+                .facilityReportId(detail.getFacilityReport().getId())
+                .employeeId(detail.getEmployeeId())
+                .comment(detail.getComment())
+                .createDate(detail.getCreateDate())
+                .lastModificationDate(detail.getLastModificationDate())
                 .build();
     }
 }

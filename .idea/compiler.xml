@@ -17,7 +17,10 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
         </processorPath>
+        <module name="config-server" />
+        <module name="eureka-server" />
         <module name="housing-service" />
+        <module name="auth-server" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -28,7 +31,10 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="api-gateway" options="-parameters" />
       <module name="application-service" options="-parameters" />
+      <module name="auth-server" options="-parameters" />
+      <module name="config-server" options="-parameters" />
       <module name="discovery" options="-parameters" />
+      <module name="eureka-server" options="-parameters" />
       <module name="housing-service" options="-parameters" />
     </option>
   </component>

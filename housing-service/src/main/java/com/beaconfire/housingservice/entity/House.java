@@ -18,12 +18,14 @@ public class House {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String address;
 
+    @Column(nullable = false)
     private Integer maxOccupant;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "landlord_id")
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "landlord_id", nullable = false)
     private Landlord landlord;
 
     private LocalDateTime createDate;

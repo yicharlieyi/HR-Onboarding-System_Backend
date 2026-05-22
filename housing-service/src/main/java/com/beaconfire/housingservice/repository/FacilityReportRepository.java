@@ -2,6 +2,8 @@ package com.beaconfire.housingservice.repository;
 
 import com.beaconfire.housingservice.entity.FacilityReport;
 import com.beaconfire.housingservice.entity.ReportStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,7 +12,11 @@ import java.util.List;
 @Repository
 public interface FacilityReportRepository extends JpaRepository<FacilityReport, Long> {
 
-    List<FacilityReport> findByFacilityId(Long facilityId);
+    List<FacilityReport> findByFacility_Id(Long facilityId);
+
+    List<FacilityReport> findTop5ByFacility_House_IdOrderByCreateDateDesc(Long houseId);
+
+    Page<FacilityReport> findByFacility_House_Id(Long houseId, Pageable pageable);
 
     List<FacilityReport> findByEmployeeId(Long employeeId);
 

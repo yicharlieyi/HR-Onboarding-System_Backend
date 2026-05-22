@@ -18,11 +18,14 @@ public class FacilityReportDetail {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long facilityReportId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "facility_report_id", nullable = false)
+    private FacilityReport facilityReport;
 
+    @Column(nullable = false)
     private Long employeeId;
 
-    @Column(length = 2000)
+    @Column(nullable = false, length = 2000)
     private String comment;
 
     private LocalDateTime createDate;

@@ -3,6 +3,7 @@ package com.beaconfire.housingservice.service;
 import com.beaconfire.housingservice.dto.FacilityRequest;
 import com.beaconfire.housingservice.dto.FacilityResponse;
 import com.beaconfire.housingservice.entity.Facility;
+import com.beaconfire.housingservice.entity.House;
 import com.beaconfire.housingservice.exception.ResourceNotFoundException;
 import com.beaconfire.housingservice.repository.FacilityRepository;
 import com.beaconfire.housingservice.repository.HouseRepository;
@@ -23,12 +24,10 @@ public class FacilityService {
     }
 
     public FacilityResponse createFacility(FacilityRequest request) {
-        if (!houseRepository.existsById(request.getHouseId())) {
-            throw new ResourceNotFoundException("House not found with id: " + request.getHouseId());
-        }
+        House house = getHouseOrThrow(request.getHouseId());
 
         Facility facility = Facility.builder()
-                .houseId(request.getHouseId())
+                .house(house)
                 .type(request.getType())
                 .description(request.getDescription())
                 .quantity(request.getQuantity())
@@ -57,7 +56,7 @@ public class FacilityService {
             throw new ResourceNotFoundException("House not found with id: " + houseId);
         }
 
-        return facilityRepository.findByHouseId(houseId)
+        return facilityRepository.findByHouse_Id(houseId)
                 .stream()
                 .map(this::mapToFacilityResponse)
                 .toList();
@@ -67,11 +66,9 @@ public class FacilityService {
         Facility facility = facilityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility not found with id: " + id));
 
-        if (!houseRepository.existsById(request.getHouseId())) {
-            throw new ResourceNotFoundException("House not found with id: " + request.getHouseId());
-        }
+        House house = getHouseOrThrow(request.getHouseId());
 
-        facility.setHouseId(request.getHouseId());
+        facility.setHouse(house);
         facility.setType(request.getType());
         facility.setDescription(request.getDescription());
         facility.setQuantity(request.getQuantity());
@@ -91,10 +88,15 @@ public class FacilityService {
     private FacilityResponse mapToFacilityResponse(Facility facility) {
         return FacilityResponse.builder()
                 .id(facility.getId())
-                .houseId(facility.getHouseId())
+                .houseId(facility.getHouse().getId())
                 .type(facility.getType())
                 .description(facility.getDescription())
                 .quantity(facility.getQuantity())
                 .build();
+    }
+
+    private House getHouseOrThrow(Long houseId) {
+        return houseRepository.findById(houseId)
+                .orElseThrow(() -> new ResourceNotFoundException("House not found with id: " + houseId));
     }
 }

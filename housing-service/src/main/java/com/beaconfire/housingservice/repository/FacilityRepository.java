@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface FacilityRepository extends JpaRepository<Facility, Long> {
 
-    List<Facility> findByHouseId(Long houseId);
+    List<Facility> findByHouse_Id(Long houseId);
 }
