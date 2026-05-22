@@ -3,6 +3,7 @@ package com.beaconfire.housingservice.controller;
 import com.beaconfire.housingservice.dto.LandlordRequest;
 import com.beaconfire.housingservice.dto.LandlordResponse;
 import com.beaconfire.housingservice.service.LandlordService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public class LandlordController {
     }
 
     @PostMapping
-    public LandlordResponse createLandlord(@RequestBody LandlordRequest request) {
+    public LandlordResponse createLandlord(@Valid @RequestBody LandlordRequest request) {
         return landlordService.createLandlord(request);
     }
 
@@ -34,7 +35,7 @@ public class LandlordController {
 
     @PutMapping("/{id}")
     public LandlordResponse updateLandlord(@PathVariable Long id,
-                                           @RequestBody LandlordRequest request) {
+                                           @Valid @RequestBody LandlordRequest request) {
         return landlordService.updateLandlord(id, request);
     }
 

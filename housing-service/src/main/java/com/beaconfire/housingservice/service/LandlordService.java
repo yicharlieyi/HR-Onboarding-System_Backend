@@ -3,6 +3,7 @@ package com.beaconfire.housingservice.service;
 import com.beaconfire.housingservice.dto.LandlordRequest;
 import com.beaconfire.housingservice.dto.LandlordResponse;
 import com.beaconfire.housingservice.entity.Landlord;
+import com.beaconfire.housingservice.exception.ResourceNotFoundException;
 import com.beaconfire.housingservice.repository.LandlordRepository;
 import org.springframework.stereotype.Service;
 
@@ -38,14 +39,14 @@ public class LandlordService {
 
     public LandlordResponse getLandlordById(Long id) {
         Landlord landlord = landlordRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Landlord not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Landlord not found with id: " + id));
 
         return mapToLandlordResponse(landlord);
     }
 
     public LandlordResponse updateLandlord(Long id, LandlordRequest request) {
         Landlord landlord = landlordRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Landlord not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Landlord not found with id: " + id));
 
         landlord.setFirstName(request.getFirstName());
         landlord.setLastName(request.getLastName());
@@ -58,7 +59,7 @@ public class LandlordService {
 
     public void deleteLandlord(Long id) {
         if (!landlordRepository.existsById(id)) {
-            throw new RuntimeException("Landlord not found with id: " + id);
+            throw new ResourceNotFoundException("Landlord not found with id: " + id);
         }
 
         landlordRepository.deleteById(id);

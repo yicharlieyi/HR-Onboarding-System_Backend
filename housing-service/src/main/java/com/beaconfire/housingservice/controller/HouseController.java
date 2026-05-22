@@ -4,6 +4,7 @@ import com.beaconfire.housingservice.dto.HouseRequest;
 import com.beaconfire.housingservice.dto.HouseResponse;
 import com.beaconfire.housingservice.entity.House;
 import com.beaconfire.housingservice.service.HouseService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class HouseController {
     }
 
     @PostMapping
-    public HouseResponse createHouse(@RequestBody HouseRequest request) {
+    public HouseResponse createHouse(@Valid @RequestBody HouseRequest request) {
         return houseService.createHouse(request);
     }
 
@@ -31,6 +32,12 @@ public class HouseController {
     @GetMapping("/{id}")
     public HouseResponse getHouseById(@PathVariable Long id) {
         return houseService.getHouseById(id);
+    }
+
+    @PutMapping("/{id}")
+    public HouseResponse updateHouse(@PathVariable Long id,
+                                     @Valid @RequestBody HouseRequest request) {
+        return houseService.updateHouse(id, request);
     }
 
     @DeleteMapping("/{id}")

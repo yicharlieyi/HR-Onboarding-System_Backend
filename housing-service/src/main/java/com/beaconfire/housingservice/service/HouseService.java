@@ -4,6 +4,7 @@ import com.beaconfire.housingservice.dto.HouseRequest;
 import com.beaconfire.housingservice.dto.HouseResponse;
 import com.beaconfire.housingservice.entity.House;
 import com.beaconfire.housingservice.entity.Landlord;
+import com.beaconfire.housingservice.exception.ResourceNotFoundException;
 import com.beaconfire.housingservice.repository.HouseRepository;
 import com.beaconfire.housingservice.repository.LandlordRepository;
 import org.springframework.stereotype.Service;
@@ -29,7 +30,7 @@ public class HouseService {
 
         if (request.getLandlordId() != null) {
             Landlord landlord = landlordRepository.findById(request.getLandlordId())
-                    .orElseThrow(() -> new RuntimeException(
+                    .orElseThrow(() -> new ResourceNotFoundException(
                             "Landlord not found with id: " + request.getLandlordId()
                     ));
 
@@ -49,14 +50,29 @@ public class HouseService {
 
     public HouseResponse getHouseById(Long id) {
         House house = houseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("House not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("House not found with id: " + id));
 
         return mapToHouseResponse(house);
     }
 
+    public HouseResponse updateHouse(Long id, HouseRequest request) {
+        House house = houseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("House not found with id: " + id));
+
+        Landlord landlord = landlordRepository.findById(request.getLandlordId())
+                .orElseThrow(() -> new ResourceNotFoundException("Landlord not found with id: " + request.getLandlordId()));
+
+        house.setAddress(request.getAddress());
+        house.setMaxOccupant(request.getMaxOccupant());
+        house.setLandlord(landlord);
+
+        House updatedHouse = houseRepository.save(house);
+        return mapToHouseResponse(updatedHouse);
+    }
+
     public void deleteHouse(Long id) {
         if (!houseRepository.existsById(id)) {
-            throw new RuntimeException("House not found with id: " + id);
+            throw new ResourceNotFoundException("House not found with id: " + id);
         }
 
         houseRepository.deleteById(id);

@@ -3,6 +3,7 @@ package com.beaconfire.housingservice.controller;
 import com.beaconfire.housingservice.dto.FacilityRequest;
 import com.beaconfire.housingservice.dto.FacilityResponse;
 import com.beaconfire.housingservice.service.FacilityService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public class FacilityController {
     }
 
     @PostMapping
-    public FacilityResponse createFacility(@RequestBody FacilityRequest request) {
+    public FacilityResponse createFacility(@Valid @RequestBody FacilityRequest request) {
         return facilityService.createFacility(request);
     }
 
@@ -39,7 +40,7 @@ public class FacilityController {
 
     @PutMapping("/{id}")
     public FacilityResponse updateFacility(@PathVariable Long id,
-                                           @RequestBody FacilityRequest request) {
+                                           @Valid @RequestBody FacilityRequest request) {
         return facilityService.updateFacility(id, request);
     }
 
