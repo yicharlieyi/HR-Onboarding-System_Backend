@@ -134,6 +134,8 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
                             request.getPassword()
                     )
             );
+        } catch (UsernameNotFoundException e) {
+            throw new UserNotFoundException("User not found");
         } catch (AuthenticationException e) {
             throw new AuthException("Incorrect credentials, please try again.");
         }
