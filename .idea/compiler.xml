@@ -9,20 +9,29 @@
         <outputRelativeToContentRoot value="true" />
         <module name="api-gateway" />
         <module name="discovery" />
+      </profile>
+      <profile name="Annotation profile for employee-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
+        <module name="application-service" />
+        <module name="employee-service" />
+        <module name="auth-server" />
         <module name="email-service" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="api-gateway" target="19" />
-      <module name="discovery" target="19" />
-      <module name="email-service" target="19" />
-    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="api-gateway" options="-parameters" />
+      <module name="application-service" options="-parameters" />
+      <module name="auth-server" options="-parameters" />
       <module name="discovery" options="-parameters" />
       <module name="email-service" options="-parameters" />
+      <module name="employee-service" options="-parameters" />
     </option>
   </component>
 </project>
