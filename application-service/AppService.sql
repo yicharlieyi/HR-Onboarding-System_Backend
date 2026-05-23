@@ -11,6 +11,8 @@ CREATE TABLE application_workflow (
     last_modification_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 	-- Open, Rejected, Completed, and any NECESSARY STATUS 
     status VARCHAR(50) NOT NULL DEFAULT 'Open',
+    -- ONBOARDING_SUBMITTED, I983_DOWNLOADED, I983_UPLOADED, I20_UPLOADED, OPT_RECEIPT_UPLOADED, OPT_EAD_UPLOADED, HR_REVIEW
+    current_step VARCHAR(50),
     comment TEXT,
     -- ONBOARDING, OPT_STEM
     application_type VARCHAR(50) NOT NULL
@@ -20,7 +22,7 @@ CREATE TABLE digital_document (
     id INT AUTO_INCREMENT PRIMARY KEY,
     application_id INT,
     type VARCHAR(50) NOT NULL,
-    isRequired INT NOT NULL DEFAULT 1,
+    is_required INT NOT NULL DEFAULT 1,
     path VARCHAR(255) NOT NULL,
     description TEXT,
     title VARCHAR(255) NOT NULL,

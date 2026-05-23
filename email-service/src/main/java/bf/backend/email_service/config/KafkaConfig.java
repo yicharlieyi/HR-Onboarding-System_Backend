@@ -54,6 +54,7 @@ public class KafkaConfig {
                 new JsonDeserializer<>(EmailEvent.class);
 
         deserializer.addTrustedPackages("*");
+        deserializer.setUseTypeHeaders(false);
 
         Map<String, Object> config = new HashMap<>();
 

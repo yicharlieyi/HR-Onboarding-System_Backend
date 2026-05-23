@@ -31,6 +31,9 @@ public class ApplicationWorkFlow {
     @Column(name = "status", nullable = false)
     private String status;
 
+    @Column(name = "current_step")
+    private String currentStep;
+
     @Column(name = "comment", columnDefinition = "TEXT")
     private String comment;
 

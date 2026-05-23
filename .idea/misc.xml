@@ -10,6 +10,8 @@
         <option value="$PROJECT_DIR$/application-service/pom.xml" />
         <option value="$PROJECT_DIR$/auth-server/pom.xml" />
         <option value="$PROJECT_DIR$/employee-service/pom.xml" />
+        <option value="$PROJECT_DIR$/eureka-server/pom.xml" />
+        <option value="$PROJECT_DIR$/housing-service/pom.xml" />
       </list>
     </option>
   </component>

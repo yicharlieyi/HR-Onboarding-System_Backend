@@ -2,6 +2,7 @@ package com.example.applicationservice.service;
 
 import com.example.applicationservice.dto.request.ApplicationRequest;
 import com.example.applicationservice.dto.request.ApplicationReviewRequest;
+import com.example.applicationservice.dto.request.AdvanceWorkflowRequest;
 import com.example.applicationservice.dto.response.ApplicationResponse;
 
 import java.util.List;
@@ -27,4 +28,7 @@ public interface ApplicationService {
 
     // HR: approve or reject an application with optional comment
     ApplicationResponse reviewApplication(Integer id, ApplicationReviewRequest request);
+
+    // EmployeeService: advance workflow step when onboarding or OPT/STEM progresses
+    ApplicationResponse advanceWorkflow(Integer id, AdvanceWorkflowRequest request);
 }

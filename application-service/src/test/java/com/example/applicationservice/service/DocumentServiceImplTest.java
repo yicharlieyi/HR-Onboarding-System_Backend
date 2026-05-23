@@ -1,0 +1,182 @@
+package com.example.applicationservice.service;
+
+import com.example.applicationservice.domain.ApplicationWorkFlow;
+import com.example.applicationservice.domain.DigitalDocument;
+import com.example.applicationservice.dto.request.DocumentUploadRequest;
+import com.example.applicationservice.dto.response.DocumentResponse;
+import com.example.applicationservice.exception.ApplicationNotFoundException;
+import com.example.applicationservice.exception.DocumentNotFoundException;
+import com.example.applicationservice.exception.RequiredDocumentMissingException;
+import com.example.applicationservice.repository.ApplicationWorkFlowRepository;
+import com.example.applicationservice.repository.DigitalDocumentRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class DocumentServiceImplTest {
+
+    @Mock
+    private DigitalDocumentRepository documentRepository;
+
+    @Mock
+    private ApplicationWorkFlowRepository applicationRepository;
+
+    @InjectMocks
+    private DocumentServiceImpl documentService;
+
+    @Test
+    void uploadDocument_createsDocumentForApplication() {
+        ApplicationWorkFlow application = application(10);
+        DocumentUploadRequest request = DocumentUploadRequest.builder()
+                .applicationId(application.getId())
+                .type("WORK_AUTHORIZATION")
+                .isRequired(1)
+                .path("s3://bucket/work-auth.pdf")
+                .title("Work Authorization")
+                .description("EAD card")
+                .build();
+        DigitalDocument savedDocument = document(20, application, request.getType(), request.getIsRequired());
+
+        when(applicationRepository.findById(application.getId())).thenReturn(Optional.of(application));
+        when(documentRepository.save(any(DigitalDocument.class))).thenReturn(savedDocument);
+
+        DocumentResponse response = documentService.uploadDocument(request);
+
+        assertThat(response.getId()).isEqualTo(20);
+        assertThat(response.getApplicationId()).isEqualTo(10);
+        assertThat(response.getType()).isEqualTo("WORK_AUTHORIZATION");
+
+        ArgumentCaptor<DigitalDocument> captor = ArgumentCaptor.forClass(DigitalDocument.class);
+        verify(documentRepository).save(captor.capture());
+        assertThat(captor.getValue().getApplicationWorkFlow()).isSameAs(application);
+        assertThat(captor.getValue().getTitle()).isEqualTo("Work Authorization");
+    }
+
+    @Test
+    void uploadDocument_throwsWhenApplicationIsMissing() {
+        DocumentUploadRequest request = DocumentUploadRequest.builder()
+                .applicationId(99)
+                .type("WORK_AUTHORIZATION")
+                .isRequired(1)
+                .path("s3://bucket/work-auth.pdf")
+                .title("Work Authorization")
+                .build();
+
+        when(applicationRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> documentService.uploadDocument(request))
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessageContaining("Application not found");
+    }
+
+    @Test
+    void getDocumentById_returnsDocument() {
+        ApplicationWorkFlow application = application(10);
+        DigitalDocument document = document(20, application, "DRIVER_LICENSE", 1);
+
+        when(documentRepository.findById(document.getId())).thenReturn(Optional.of(document));
+
+        DocumentResponse response = documentService.getDocumentById(document.getId());
+
+        assertThat(response.getId()).isEqualTo(20);
+        assertThat(response.getApplicationId()).isEqualTo(10);
+        assertThat(response.getType()).isEqualTo("DRIVER_LICENSE");
+    }
+
+    @Test
+    void getDocumentById_throwsWhenMissing() {
+        when(documentRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> documentService.getDocumentById(99))
+                .isInstanceOf(DocumentNotFoundException.class)
+                .hasMessageContaining("Document not found");
+    }
+
+    @Test
+    void getDocumentsByApplicationId_returnsDocuments() {
+        ApplicationWorkFlow application = application(10);
+        DigitalDocument document = document(20, application, "DRIVER_LICENSE", 1);
+
+        when(documentRepository.findByApplicationWorkFlowId(application.getId()))
+                .thenReturn(List.of(document));
+
+        List<DocumentResponse> response = documentService.getDocumentsByApplicationId(application.getId());
+
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getApplicationId()).isEqualTo(10);
+    }
+
+    @Test
+    void getDocumentsByApplicationIdAndType_returnsMatchingDocuments() {
+        ApplicationWorkFlow application = application(10);
+        DigitalDocument document = document(20, application, "I983", 1);
+
+        when(documentRepository.findByApplicationWorkFlowIdAndType(application.getId(), "I983"))
+                .thenReturn(List.of(document));
+
+        List<DocumentResponse> response = documentService.getDocumentsByApplicationIdAndType(application.getId(), "I983");
+
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getType()).isEqualTo("I983");
+    }
+
+    @Test
+    void checkRequiredDocuments_passesWhenRequiredDocumentsExist() {
+        ApplicationWorkFlow application = application(10);
+        DigitalDocument document = document(20, application, "WORK_AUTHORIZATION", 1);
+
+        when(documentRepository.findByApplicationWorkFlowIdAndIsRequired(application.getId(), 1))
+                .thenReturn(List.of(document));
+
+        documentService.checkRequiredDocuments(application.getId());
+
+        verify(documentRepository).findByApplicationWorkFlowIdAndIsRequired(application.getId(), 1);
+    }
+
+    @Test
+    void checkRequiredDocuments_throwsWhenRequiredDocumentsAreMissing() {
+        when(documentRepository.findByApplicationWorkFlowIdAndIsRequired(10, 1))
+                .thenReturn(List.of());
+
+        assertThatThrownBy(() -> documentService.checkRequiredDocuments(10))
+                .isInstanceOf(RequiredDocumentMissingException.class)
+                .hasMessageContaining("No required documents found");
+    }
+
+    private ApplicationWorkFlow application(Integer id) {
+        return ApplicationWorkFlow.builder()
+                .id(id)
+                .employeeId(1)
+                .status("Open")
+                .applicationType("ONBOARDING")
+                .createDate(LocalDateTime.now())
+                .lastModificationDate(LocalDateTime.now())
+                .build();
+    }
+
+    private DigitalDocument document(Integer id, ApplicationWorkFlow application, String type, Integer isRequired) {
+        return DigitalDocument.builder()
+                .id(id)
+                .applicationWorkFlow(application)
+                .type(type)
+                .isRequired(isRequired)
+                .path("s3://bucket/document.pdf")
+                .description("Document description")
+                .title("Document title")
+                .build();
+    }
+}
