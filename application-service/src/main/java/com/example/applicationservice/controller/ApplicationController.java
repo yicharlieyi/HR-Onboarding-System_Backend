@@ -2,9 +2,12 @@ package com.example.applicationservice.controller;
 
 import com.example.applicationservice.dto.request.ApplicationRequest;
 import com.example.applicationservice.dto.request.ApplicationReviewRequest;
+import com.example.applicationservice.dto.request.AdvanceWorkflowRequest;
 import com.example.applicationservice.dto.response.ApplicationResponse;
 import com.example.applicationservice.dto.response.DataResponse;
 import com.example.applicationservice.service.ApplicationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,11 +19,19 @@ import java.util.List;
 @RestController
 @RequestMapping("/application")
 @RequiredArgsConstructor
+@Tag(
+        name = "Application Workflow",
+        description = "Manage onboarding and OPT/STEM application workflow state. ApplicationService owns status and currentStep."
+)
 public class ApplicationController {
 
     private final ApplicationService applicationService;
 
     // Employee: submit a new application
+    @Operation(
+            summary = "Create a new application workflow",
+            description = "Creates an ONBOARDING or OPT_STEM workflow for an employee. New workflows start with status Open and an initial currentStep."
+    )
     @PreAuthorize("hasRole('EMPLOYEE')")
     @PostMapping
     public ResponseEntity<DataResponse> createApplication(@Valid @RequestBody ApplicationRequest request) {
@@ -32,6 +43,10 @@ public class ApplicationController {
     }
 
     // Employee + HR: get application by id
+    @Operation(
+            summary = "Get application workflow by ID",
+            description = "Returns workflow status, currentStep, comment, application type, and timestamps for one application."
+    )
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @GetMapping("/{id}")
     public ResponseEntity<DataResponse> getApplicationById(@PathVariable Integer id) {
@@ -43,6 +58,10 @@ public class ApplicationController {
     }
 
     // Employee: get all applications by employeeId
+    @Operation(
+            summary = "Get applications for an employee",
+            description = "Returns all application workflows associated with the given employeeId."
+    )
     @PreAuthorize("hasRole('EMPLOYEE')")
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<DataResponse> getApplicationsByEmployeeId(@PathVariable Integer employeeId) {
@@ -54,6 +73,10 @@ public class ApplicationController {
     }
 
     // HR: get all applications
+    @Operation(
+            summary = "Get all application workflows",
+            description = "HR endpoint for viewing all onboarding and OPT/STEM application workflows."
+    )
     @PreAuthorize("hasRole('HR')")
     @GetMapping
     public ResponseEntity<DataResponse> getAllApplications() {
@@ -65,6 +88,10 @@ public class ApplicationController {
     }
 
     // HR: get all applications by status
+    @Operation(
+            summary = "Get applications by status",
+            description = "Filters workflows by overall lifecycle status, such as Open, Rejected, or Completed."
+    )
     @PreAuthorize("hasRole('HR')")
     @GetMapping("/status/{status}")
     public ResponseEntity<DataResponse> getApplicationsByStatus(@PathVariable String status) {
@@ -76,6 +103,10 @@ public class ApplicationController {
     }
 
     // HR: get all applications by type
+    @Operation(
+            summary = "Get applications by type",
+            description = "Filters workflows by application type, such as ONBOARDING or OPT_STEM."
+    )
     @PreAuthorize("hasRole('HR')")
     @GetMapping("/type/{applicationType}")
     public ResponseEntity<DataResponse> getApplicationsByType(@PathVariable String applicationType) {
@@ -87,6 +118,10 @@ public class ApplicationController {
     }
 
     // HR: approve or reject an application
+    @Operation(
+            summary = "Review an application workflow",
+            description = "HR endpoint to approve or reject an Open workflow. Accepted status values are Completed and Rejected."
+    )
     @PreAuthorize("hasRole('HR')")
     @PutMapping("/{id}/review")
     public ResponseEntity<DataResponse> reviewApplication(@PathVariable Integer id,
@@ -94,6 +129,22 @@ public class ApplicationController {
         ApplicationResponse response = applicationService.reviewApplication(id, request);
         return ResponseEntity.ok(DataResponse.builder()
                 .message("Application reviewed successfully")
+                .data(response)
+                .build());
+    }
+
+    // EmployeeService: advance workflow step through Feign
+    @Operation(
+            summary = "Advance workflow step",
+            description = "Called by EmployeeService through Feign when onboarding or OPT/STEM progresses. Updates currentStep, comment, and lastModificationDate while status remains Open."
+    )
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
+    @PatchMapping("/{id}/advance")
+    public ResponseEntity<DataResponse> advanceWorkflow(@PathVariable Integer id,
+                                                        @Valid @RequestBody AdvanceWorkflowRequest request) {
+        ApplicationResponse response = applicationService.advanceWorkflow(id, request);
+        return ResponseEntity.ok(DataResponse.builder()
+                .message("Application workflow advanced successfully")
                 .data(response)
                 .build());
     }

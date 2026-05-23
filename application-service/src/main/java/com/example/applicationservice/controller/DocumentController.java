@@ -4,6 +4,8 @@ import com.example.applicationservice.dto.request.DocumentUploadRequest;
 import com.example.applicationservice.dto.response.DataResponse;
 import com.example.applicationservice.dto.response.DocumentResponse;
 import com.example.applicationservice.service.DocumentService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -13,13 +15,21 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/documents")
+@RequestMapping("/application/documents")
 @RequiredArgsConstructor
+@Tag(
+        name = "Application Documents",
+        description = "Manage application document metadata used by ApplicationService. File storage/S3 may be owned by EmployeeService."
+)
 public class DocumentController {
 
     private final DocumentService documentService;
 
     // Employee: upload a document
+    @Operation(
+            summary = "Create document metadata",
+            description = "Stores document metadata for an application workflow. This does not upload the binary file to S3."
+    )
     @PreAuthorize("hasRole('EMPLOYEE')")
     @PostMapping
     public ResponseEntity<DataResponse> uploadDocument(@Valid @RequestBody DocumentUploadRequest request) {
@@ -31,6 +41,10 @@ public class DocumentController {
     }
 
     // Employee + HR: get document by id
+    @Operation(
+            summary = "Get document metadata by ID",
+            description = "Returns one digital document metadata record by document ID."
+    )
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @GetMapping("/{id}")
     public ResponseEntity<DataResponse> getDocumentById(@PathVariable Integer id) {
@@ -42,6 +56,10 @@ public class DocumentController {
     }
 
     // Employee + HR: get all documents by applicationId
+    @Operation(
+            summary = "Get documents by application ID",
+            description = "Returns all document metadata records linked to one application workflow."
+    )
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @GetMapping("/application/{applicationId}")
     public ResponseEntity<DataResponse> getDocumentsByApplicationId(@PathVariable Integer applicationId) {
@@ -53,6 +71,10 @@ public class DocumentController {
     }
 
     // Employee + HR: get documents by applicationId and type
+    @Operation(
+            summary = "Get documents by application ID and type",
+            description = "Returns document metadata for one application filtered by document type, such as WORK_AUTHORIZATION or I20."
+    )
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @GetMapping("/application/{applicationId}/type/{type}")
     public ResponseEntity<DataResponse> getDocumentsByApplicationIdAndType(@PathVariable Integer applicationId,
@@ -65,6 +87,10 @@ public class DocumentController {
     }
 
     // Employee: check all required documents before submission
+    @Operation(
+            summary = "Check required documents",
+            description = "Validates that required document metadata exists for an application before the employee submits the workflow."
+    )
     @PreAuthorize("hasRole('EMPLOYEE')")
     @GetMapping("/application/{applicationId}/check")
     public ResponseEntity<DataResponse> checkRequiredDocuments(@PathVariable Integer applicationId) {

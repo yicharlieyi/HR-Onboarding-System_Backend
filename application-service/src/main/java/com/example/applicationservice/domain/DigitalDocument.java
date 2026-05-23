@@ -22,7 +22,7 @@ public class DigitalDocument {
     private String type;
 
     // 1 = required, 0 = optional
-    @Column(name = "isRequired", nullable = false)
+    @Column(name = "is_required", nullable = false)
     private Integer isRequired;
 
     @Column(name = "path", nullable = false)
