@@ -1,0 +1,99 @@
+package bf.backend.employee_service.controller;
+
+import bf.backend.employee_service.dto.request.*;
+import bf.backend.employee_service.dto.response.EmployeeFullProfileResponse;
+import bf.backend.employee_service.dto.response.EmployeeProfileResponse;
+import bf.backend.employee_service.service.EmployeeProfileService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/employee/profile")
+@RequiredArgsConstructor
+@Tag(name = "Employee Profile", description = "Personal profile management for employees and HR")
+@SecurityRequirement(name = "BearerAuth")
+public class EmployeeProfileController {
+
+    private final EmployeeProfileService employeeProfileService;
+
+    @GetMapping("/me")
+    @Operation(summary = "Get the authenticated user's own profile (SSN masked)")
+    @ApiResponse(responseCode = "200", description = "Profile returned")
+    @ApiResponse(responseCode = "404", description = "No employee record found for current user")
+    public ResponseEntity<EmployeeProfileResponse> getMyProfile() {
+        return ResponseEntity.ok(employeeProfileService.getMyProfile());
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get employee profile by ID (SSN masked; HR sees any, employee sees own only)")
+    @ApiResponse(responseCode = "200", description = "Profile returned")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> getProfileById(@PathVariable Long id) {
+        return ResponseEntity.ok(employeeProfileService.getProfileById(id));
+    }
+
+    @GetMapping("/{id}/full")
+    @PreAuthorize("hasRole('HR')")
+    @Operation(summary = "Get full profile with unmasked SSN — HR only")
+    @ApiResponse(responseCode = "200", description = "Full profile returned")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeFullProfileResponse> getFullProfileById(@PathVariable Long id) {
+        return ResponseEntity.ok(employeeProfileService.getFullProfileById(id));
+    }
+
+    @PutMapping("/{id}/name")
+    @Operation(summary = "Update name fields (first, last, middle, preferred)")
+    @ApiResponse(responseCode = "200", description = "Profile updated")
+    @ApiResponse(responseCode = "400", description = "Validation error")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> updateName(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateNameRequest req) {
+        return ResponseEntity.ok(employeeProfileService.updateName(id, req));
+    }
+
+    @PutMapping("/{id}/address")
+    @Operation(summary = "Upsert address by type — creates if absent, replaces if present")
+    @ApiResponse(responseCode = "200", description = "Profile updated")
+    @ApiResponse(responseCode = "400", description = "Validation error")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> updateAddress(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateAddressRequest req) {
+        return ResponseEntity.ok(employeeProfileService.updateAddress(id, req));
+    }
+
+    @PutMapping("/{id}/contact")
+    @Operation(summary = "Upsert contact by type — for REFERENCE replaces the single entry; for EMERGENCY updates the first or adds one")
+    @ApiResponse(responseCode = "200", description = "Profile updated")
+    @ApiResponse(responseCode = "400", description = "Validation error")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> updateContact(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateContactRequest req) {
+        return ResponseEntity.ok(employeeProfileService.updateContact(id, req));
+    }
+
+    @PutMapping("/{id}/employment")
+    @Operation(summary = "Update employment fields (start/end dates, driver licence, house)")
+    @ApiResponse(responseCode = "200", description = "Profile updated")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> updateEmployment(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateEmploymentRequest req) {
+        return ResponseEntity.ok(employeeProfileService.updateEmployment(id, req));
+    }
+}
