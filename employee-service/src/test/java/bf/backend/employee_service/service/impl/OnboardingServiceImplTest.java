@@ -9,6 +9,7 @@ import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.repository.EmployeeRepository;
 import bf.backend.employee_service.repository.OnboardingApplicationRepository;
 import bf.backend.employee_service.repository.PersonalDocumentRepository;
+import bf.backend.employee_service.repository.VisaStatusRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,12 +34,13 @@ import static org.mockito.Mockito.*;
 class OnboardingServiceImplTest {
 
     private static final Long USER_ID = 1L;
-    private static final Long EMPLOYEE_ID = 10L;
-    private static final Long APP_ID = 100L;
+    private static final String EMPLOYEE_ID = "10";
+    private static final String APP_ID = "100";
 
     @Mock private EmployeeRepository employeeRepository;
     @Mock private OnboardingApplicationRepository onboardingApplicationRepository;
     @Mock private PersonalDocumentRepository personalDocumentRepository;
+    @Mock private VisaStatusRepository visaStatusRepository;
     @Mock private EmployeeEventPublisher employeeEventPublisher;
 
     @InjectMocks
@@ -135,6 +137,7 @@ class OnboardingServiceImplTest {
 
         when(onboardingApplicationRepository.findById(APP_ID)).thenReturn(Optional.of(app));
         when(onboardingApplicationRepository.save(app)).thenReturn(app);
+        when(employeeRepository.findById(EMPLOYEE_ID)).thenReturn(Optional.of(employee));
 
         var req = new ReviewApplicationRequest(ApplicationStatus.APPROVED, "Looks good");
         service.reviewApplication(APP_ID, req);
@@ -144,7 +147,7 @@ class OnboardingServiceImplTest {
         ArgumentCaptor<NotificationEvent> captor = ArgumentCaptor.forClass(NotificationEvent.class);
         verify(employeeEventPublisher).publishNotificationEvent(captor.capture());
         assertThat(captor.getValue().notificationType()).isEqualTo("ONBOARDING_APPROVED");
-        assertThat(captor.getValue().employeeId()).isEqualTo(EMPLOYEE_ID);
+        assertThat(captor.getValue().employeeId()).isEqualTo(USER_ID);
     }
 
     @Test
@@ -154,6 +157,7 @@ class OnboardingServiceImplTest {
 
         when(onboardingApplicationRepository.findById(APP_ID)).thenReturn(Optional.of(app));
         when(onboardingApplicationRepository.save(app)).thenReturn(app);
+        when(employeeRepository.findById(EMPLOYEE_ID)).thenReturn(Optional.of(employee));
 
         var req = new ReviewApplicationRequest(ApplicationStatus.REJECTED, "Missing docs");
         service.reviewApplication(APP_ID, req);
@@ -212,7 +216,7 @@ class OnboardingServiceImplTest {
     private OnboardingApplication buildApp(ApplicationStatus status) {
         OnboardingApplication app = new OnboardingApplication();
         app.setId(APP_ID);
-        app.setEmployee(employee);
+        app.setEmployeeId(employee.getId());
         app.setStatus(status);
         return app;
     }

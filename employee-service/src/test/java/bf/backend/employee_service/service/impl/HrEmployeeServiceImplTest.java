@@ -3,6 +3,7 @@ package bf.backend.employee_service.service.impl;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.repository.EmployeeRepository;
 import bf.backend.employee_service.repository.OnboardingApplicationRepository;
+import bf.backend.employee_service.repository.PersonalDocumentRepository;
 import bf.backend.employee_service.repository.VisaStatusRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -25,6 +27,7 @@ class HrEmployeeServiceImplTest {
     @Mock private EmployeeRepository employeeRepository;
     @Mock private OnboardingApplicationRepository onboardingApplicationRepository;
     @Mock private VisaStatusRepository visaStatusRepository;
+    @Mock private PersonalDocumentRepository personalDocumentRepository;
 
     @InjectMocks
     private HrEmployeeServiceImpl service;
@@ -34,8 +37,8 @@ class HrEmployeeServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        employee1 = buildEmployee(10L, 1L, "Alice", "Smith");
-        employee2 = buildEmployee(20L, 2L, "Bob", "Jones");
+        employee1 = buildEmployee("10", 1L, "Alice", "Smith");
+        employee2 = buildEmployee("20", 2L, "Bob", "Jones");
     }
 
     // ── listEmployees ────────────────────────────────────────────────────────
@@ -88,8 +91,7 @@ class HrEmployeeServiceImplTest {
 
     @Test
     void searchEmployees_returnsMatchingEmployees() {
-        Page<Employee> page = new PageImpl<>(List.of(employee1));
-        when(employeeRepository.searchByName(eq("alice"), any(Pageable.class))).thenReturn(page);
+        when(employeeRepository.searchByName(eq("alice"))).thenReturn(List.of(employee1));
 
         var result = service.searchEmployees("alice");
 
@@ -99,8 +101,7 @@ class HrEmployeeServiceImplTest {
 
     @Test
     void searchEmployees_returnsEmptyListWhenNoMatch() {
-        Page<Employee> empty = new PageImpl<>(List.of());
-        when(employeeRepository.searchByName(eq("zzz"), any(Pageable.class))).thenReturn(empty);
+        when(employeeRepository.searchByName(eq("zzz"))).thenReturn(List.of());
 
         var result = service.searchEmployees("zzz");
 
@@ -111,14 +112,17 @@ class HrEmployeeServiceImplTest {
 
     @Test
     void getApplicationTrackingItems_combinesOnboardingAndStemOptItems() {
-        OnboardingApplication pendingApp = buildOnboardingApp(100L, employee1, ApplicationStatus.PENDING);
-        VisaStatus stemOptVisa = buildStemOptVisa(200L, employee2);
+        OnboardingApplication pendingApp = buildOnboardingApp("100", employee1, ApplicationStatus.PENDING);
+        VisaStatus stemOptVisa = buildStemOptVisa("200", employee2);
 
         when(onboardingApplicationRepository.findByStatus(ApplicationStatus.PENDING))
                 .thenReturn(List.of(pendingApp));
-        when(visaStatusRepository.findPendingStemOptReviews(
-                eq(VisaType.F1_OPT_STEM), anyString(), eq(DocumentType.OPT_EAD)))
+        when(employeeRepository.findById("10")).thenReturn(Optional.of(employee1));
+        when(visaStatusRepository.findByVisaTypeAndActiveFlagTrue(VisaType.F1_OPT_STEM))
                 .thenReturn(List.of(stemOptVisa));
+        when(personalDocumentRepository.existsByEmployeeIdAndApplicationTypeAndDocumentType(
+                "20", "VISA_STEM_OPT", DocumentType.OPT_EAD)).thenReturn(true);
+        when(employeeRepository.findById("20")).thenReturn(Optional.of(employee2));
 
         var result = service.getApplicationTrackingItems();
 
@@ -133,7 +137,7 @@ class HrEmployeeServiceImplTest {
     void getApplicationTrackingItems_returnsEmptyWhenNothingPending() {
         when(onboardingApplicationRepository.findByStatus(ApplicationStatus.PENDING))
                 .thenReturn(List.of());
-        when(visaStatusRepository.findPendingStemOptReviews(any(), anyString(), any()))
+        when(visaStatusRepository.findByVisaTypeAndActiveFlagTrue(VisaType.F1_OPT_STEM))
                 .thenReturn(List.of());
 
         var result = service.getApplicationTrackingItems();
@@ -143,22 +147,23 @@ class HrEmployeeServiceImplTest {
 
     @Test
     void getApplicationTrackingItems_includesCorrectEmployeeNames() {
-        OnboardingApplication pendingApp = buildOnboardingApp(100L, employee1, ApplicationStatus.PENDING);
+        OnboardingApplication pendingApp = buildOnboardingApp("100", employee1, ApplicationStatus.PENDING);
 
         when(onboardingApplicationRepository.findByStatus(ApplicationStatus.PENDING))
                 .thenReturn(List.of(pendingApp));
-        when(visaStatusRepository.findPendingStemOptReviews(any(), anyString(), any()))
+        when(employeeRepository.findById("10")).thenReturn(Optional.of(employee1));
+        when(visaStatusRepository.findByVisaTypeAndActiveFlagTrue(VisaType.F1_OPT_STEM))
                 .thenReturn(List.of());
 
         var result = service.getApplicationTrackingItems();
 
         assertThat(result.get(0).employeeName()).isEqualTo("Alice Smith");
-        assertThat(result.get(0).employeeId()).isEqualTo(10L);
+        assertThat(result.get(0).employeeId()).isEqualTo("10");
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    private Employee buildEmployee(Long id, Long userId, String firstName, String lastName) {
+    private Employee buildEmployee(String id, Long userId, String firstName, String lastName) {
         Employee e = new Employee();
         e.setId(id);
         e.setUserId(userId);
@@ -169,19 +174,19 @@ class HrEmployeeServiceImplTest {
         return e;
     }
 
-    private OnboardingApplication buildOnboardingApp(Long id, Employee emp, ApplicationStatus status) {
+    private OnboardingApplication buildOnboardingApp(String id, Employee emp, ApplicationStatus status) {
         OnboardingApplication app = new OnboardingApplication();
         app.setId(id);
-        app.setEmployee(emp);
+        app.setEmployeeId(emp.getId());
         app.setStatus(status);
         app.setUpdatedAt(LocalDateTime.now());
         return app;
     }
 
-    private VisaStatus buildStemOptVisa(Long id, Employee emp) {
+    private VisaStatus buildStemOptVisa(String id, Employee emp) {
         VisaStatus vs = new VisaStatus();
         vs.setId(id);
-        vs.setEmployee(emp);
+        vs.setEmployeeId(emp.getId());
         vs.setVisaType(VisaType.F1_OPT_STEM);
         vs.setActiveFlag(true);
         return vs;

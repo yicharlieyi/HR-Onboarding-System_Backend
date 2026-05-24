@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record VisaStatusResponse(
-        Long id,
+        String id,
         VisaType visaType,
         String visaTypeOther,
         Boolean activeFlag,

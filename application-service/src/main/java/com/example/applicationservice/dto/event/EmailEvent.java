@@ -14,3 +14,4 @@ public class EmailEvent {
     private String subject;
     private String body;
 }
+

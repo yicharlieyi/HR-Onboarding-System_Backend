@@ -23,7 +23,7 @@ public final class VisaStatusMapper {
 
     public static VisaStatus toEntity(VisaInfoRequest r, Employee employee) {
         VisaStatus vs = new VisaStatus();
-        vs.setEmployee(employee);
+        vs.setEmployeeId(employee.getId());
         vs.setVisaType(r.visaType());
         vs.setVisaTypeOther(r.visaTypeOther());
         vs.setActiveFlag(true);

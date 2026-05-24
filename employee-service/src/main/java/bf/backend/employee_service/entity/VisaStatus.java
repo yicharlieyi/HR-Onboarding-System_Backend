@@ -1,17 +1,18 @@
 package bf.backend.employee_service.entity;
 
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "visa_status")
+@Document(collection = "visa_statuses")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,31 +20,18 @@ import java.time.LocalDateTime;
 public class VisaStatus {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id", nullable = false)
-    private Employee employee;
+    @Indexed
+    private String employeeId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "visa_type", nullable = false, length = 50)
     private VisaType visaType;
-
-    @Column(name = "visa_type_other", length = 100)
     private String visaTypeOther;
-
-    @Column(name = "active_flag", nullable = false)
     private Boolean activeFlag = true;
-
-    @Column(name = "start_date")
     private LocalDate startDate;
-
-    @Column(name = "end_date")
     private LocalDate endDate;
 
-    @UpdateTimestamp
-    @Column(name = "last_modification_date", nullable = false)
+    @LastModifiedDate
     private LocalDateTime lastModificationDate;
 
     @Override
@@ -61,6 +49,7 @@ public class VisaStatus {
     @Override
     public String toString() {
         return "VisaStatus{id=" + id
+                + ", employeeId=" + employeeId
                 + ", visaType=" + visaType
                 + ", activeFlag=" + activeFlag
                 + ", startDate=" + startDate

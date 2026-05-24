@@ -10,7 +10,7 @@
         <module name="api-gateway" />
         <module name="discovery" />
       </profile>
-      <profile name="Annotation profile for application-service" enabled="true">
+      <profile name="Annotation profile for employee-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -19,8 +19,8 @@
         </processorPath>
         <module name="application-service" />
         <module name="eureka-server" />
-        <module name="housing-service" />
         <module name="employee-service" />
+        <module name="housing-service" />
         <module name="email-service" />
         <module name="auth-server" />
       </profile>

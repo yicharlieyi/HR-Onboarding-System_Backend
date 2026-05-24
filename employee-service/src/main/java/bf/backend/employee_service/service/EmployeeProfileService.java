@@ -8,15 +8,15 @@ public interface EmployeeProfileService {
 
     EmployeeProfileResponse getMyProfile();
 
-    EmployeeProfileResponse getProfileById(Long employeeId);
+    EmployeeProfileResponse getProfileById(String employeeId);
 
-    EmployeeFullProfileResponse getFullProfileById(Long employeeId);
+    EmployeeFullProfileResponse getFullProfileById(String employeeId);
 
-    EmployeeProfileResponse updateName(Long employeeId, UpdateNameRequest req);
+    EmployeeProfileResponse updateName(String employeeId, UpdateNameRequest req);
 
-    EmployeeProfileResponse updateAddress(Long employeeId, UpdateAddressRequest req);
+    EmployeeProfileResponse updateAddress(String employeeId, UpdateAddressRequest req);
 
-    EmployeeProfileResponse updateContact(Long employeeId, UpdateContactRequest req);
+    EmployeeProfileResponse updateContact(String employeeId, UpdateContactRequest req);
 
-    EmployeeProfileResponse updateEmployment(Long employeeId, UpdateEmploymentRequest req);
+    EmployeeProfileResponse updateEmployment(String employeeId, UpdateEmploymentRequest req);
 }

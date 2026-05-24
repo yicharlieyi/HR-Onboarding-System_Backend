@@ -3,7 +3,7 @@ package bf.backend.employee_service.dto.response;
 import bf.backend.employee_service.entity.AddressType;
 
 public record AddressResponse(
-        Long id,
+        String id,
         AddressType type,
         String addressLine1,
         String addressLine2,

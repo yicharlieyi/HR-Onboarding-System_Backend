@@ -15,7 +15,6 @@ import bf.backend.employee_service.service.FileStorageService;
 import bf.backend.employee_service.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
@@ -24,7 +23,6 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class DocumentServiceImpl implements DocumentService {
 
     private static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
@@ -36,7 +34,6 @@ public class DocumentServiceImpl implements DocumentService {
     private final FileStorageService fileStorageService;
 
     @Override
-    @Transactional
     public DocumentResponse uploadDocument(MultipartFile file, DocumentUploadMetadata meta) {
         validateFile(file);
         Employee employee = findEmployeeByCurrentUser();
@@ -48,7 +45,7 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public DocumentResponse getDocumentById(Long documentId) {
+    public DocumentResponse getDocumentById(String documentId) {
         return DocumentMapper.toResponse(findDocumentWithAccess(documentId));
     }
 
@@ -62,7 +59,7 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public List<DocumentResponse> getDocumentsByEmployeeId(Long employeeId) {
+    public List<DocumentResponse> getDocumentsByEmployeeId(String employeeId) {
         if (!SecurityUtils.isHr()) {
             Employee current = findEmployeeByCurrentUser();
             if (!current.getId().equals(employeeId)) {
@@ -77,20 +74,19 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public byte[] downloadDocument(Long documentId) {
+    public byte[] downloadDocument(String documentId) {
         PersonalDocument doc = findDocumentWithAccess(documentId);
         return fileStorageService.download(doc.getS3Key());
     }
 
     @Override
-    public String getPresignedUrl(Long documentId) {
+    public String getPresignedUrl(String documentId) {
         PersonalDocument doc = findDocumentWithAccess(documentId);
         return fileStorageService.generatePresignedDownloadUrl(doc.getS3Key(), Duration.ofMinutes(15));
     }
 
     @Override
-    @Transactional
-    public DocumentResponse addHrComment(Long documentId, String comment) {
+    public DocumentResponse addHrComment(String documentId, String comment) {
         PersonalDocument doc = personalDocumentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + documentId));
         doc.setComment(comment);
@@ -98,8 +94,7 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    @Transactional
-    public void deleteDocument(Long documentId) {
+    public void deleteDocument(String documentId) {
         PersonalDocument doc = findDocumentWithAccess(documentId);
         fileStorageService.delete(doc.getS3Key());
         personalDocumentRepository.delete(doc);
@@ -114,12 +109,12 @@ public class DocumentServiceImpl implements DocumentService {
                         "No employee profile found for current user."));
     }
 
-    private PersonalDocument findDocumentWithAccess(Long documentId) {
+    private PersonalDocument findDocumentWithAccess(String documentId) {
         PersonalDocument doc = personalDocumentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + documentId));
         if (!SecurityUtils.isHr()) {
             Employee current = findEmployeeByCurrentUser();
-            if (!current.getId().equals(doc.getEmployee().getId())) {
+            if (!current.getId().equals(doc.getEmployeeId())) {
                 throw new UnauthorizedActionException("Access denied to document: " + documentId);
             }
         }

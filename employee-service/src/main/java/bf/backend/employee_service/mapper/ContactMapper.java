@@ -3,7 +3,6 @@ package bf.backend.employee_service.mapper;
 import bf.backend.employee_service.dto.request.ContactRequest;
 import bf.backend.employee_service.dto.response.ContactResponse;
 import bf.backend.employee_service.entity.Contact;
-import bf.backend.employee_service.entity.Employee;
 
 public final class ContactMapper {
 
@@ -24,9 +23,8 @@ public final class ContactMapper {
         );
     }
 
-    public static Contact toEntity(ContactRequest r, Employee employee) {
+    public static Contact toEntity(ContactRequest r) {
         Contact c = new Contact();
-        c.setEmployee(employee);
         c.setType(r.type());
         c.setFirstName(r.firstName());
         c.setLastName(r.lastName());

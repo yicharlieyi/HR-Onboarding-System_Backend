@@ -12,7 +12,7 @@ public final class OnboardingMapper {
     public static OnboardingApplicationResponse toResponse(OnboardingApplication app) {
         return new OnboardingApplicationResponse(
                 app.getId(),
-                app.getEmployee() != null ? app.getEmployee().getId() : null,
+                app.getEmployeeId(),
                 app.getStatus(),
                 app.getHrFeedback(),
                 app.getSubmittedAt(),
@@ -25,7 +25,7 @@ public final class OnboardingMapper {
 
     public static OnboardingApplication newApplication(Employee employee) {
         OnboardingApplication app = new OnboardingApplication();
-        app.setEmployee(employee);
+        app.setEmployeeId(employee.getId());
         app.setStatus(ApplicationStatus.NOT_STARTED);
         return app;
     }
