@@ -67,6 +67,15 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
+    public List<DocumentResponse> getDocumentsByEmployeeIdAndApplicationType(Long employeeId, String applicationType) {
+        return documentRepository
+                .findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(employeeId, applicationType)
+                .stream()
+                .map(this::toDocumentResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void checkRequiredDocuments(Integer applicationId) {
         List<DigitalDocument> requiredDocs = documentRepository
                 .findByApplicationWorkFlowIdAndIsRequired(applicationId, 1);

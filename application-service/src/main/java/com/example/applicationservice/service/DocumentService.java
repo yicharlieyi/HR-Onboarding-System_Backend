@@ -18,6 +18,9 @@ public interface DocumentService {
     // Employee + HR: get documents by applicationId and type
     List<DocumentResponse> getDocumentsByApplicationIdAndType(Integer applicationId, String type);
 
+    // Employee + HR: get documents by employee auth userId and application type
+    List<DocumentResponse> getDocumentsByEmployeeIdAndApplicationType(Long employeeId, String applicationType);
+
     // Employee: check all required documents before submission
     void checkRequiredDocuments(Integer applicationId);
 }
