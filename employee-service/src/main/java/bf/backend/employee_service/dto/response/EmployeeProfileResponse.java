@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record EmployeeProfileResponse(
-        Long id,
+        String id,
         Long userId,
         String firstName,
         String lastName,

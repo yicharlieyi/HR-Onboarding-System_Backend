@@ -14,7 +14,6 @@ import bf.backend.employee_service.service.OnboardingService;
 import bf.backend.employee_service.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,12 +24,12 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class OnboardingServiceImpl implements OnboardingService {
 
     private final EmployeeRepository employeeRepository;
     private final OnboardingApplicationRepository onboardingApplicationRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
+    private final VisaStatusRepository visaStatusRepository;
     private final EmployeeEventPublisher employeeEventPublisher;
 
     // ── queries ──────────────────────────────────────────────────────────────
@@ -56,7 +55,6 @@ public class OnboardingServiceImpl implements OnboardingService {
     // ── commands ─────────────────────────────────────────────────────────────
 
     @Override
-    @Transactional
     public OnboardingApplicationResponse startApplication() {
         Long userId = SecurityUtils.getCurrentUserId();
 
@@ -64,7 +62,6 @@ public class OnboardingServiceImpl implements OnboardingService {
                 .orElseGet(() -> {
                     Employee e = new Employee();
                     e.setUserId(userId);
-                    // Placeholder values — all overwritten during submitApplication
                     e.setFirstName("PENDING");
                     e.setLastName("ONBOARDING");
                     e.setEmail("pending_" + userId + "@onboarding.local");
@@ -81,7 +78,6 @@ public class OnboardingServiceImpl implements OnboardingService {
     }
 
     @Override
-    @Transactional
     public OnboardingApplicationResponse submitApplication(OnboardingApplicationRequest req) {
         Employee employee = findEmployeeByCurrentUser();
         OnboardingApplication application = onboardingApplicationRepository
@@ -89,7 +85,6 @@ public class OnboardingServiceImpl implements OnboardingService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No onboarding application found. Call POST /employee/onboarding/start first."));
 
-        // ── status guard ─────────────────────────────────────────────────────
         if (application.getStatus() == ApplicationStatus.PENDING) {
             throw new ValidationException("Application is already pending review.");
         }
@@ -97,31 +92,27 @@ public class OnboardingServiceImpl implements OnboardingService {
             throw new ValidationException("Application has already been approved.");
         }
 
-        // ── personal info ────────────────────────────────────────────────────
         EmployeeMapper.applyOnboardingRequest(employee, req);
 
-        // ── address (replace all) ────────────────────────────────────────────
         employee.getAddresses().clear();
-        Address address = AddressMapper.toEntity(req.address(), employee);
+        Address address = AddressMapper.toEntity(req.address());
         employee.addAddress(address);
 
-        // ── contacts (replace all, enforce types) ────────────────────────────
         if (req.referenceContact() == null) {
             throw new ValidationException("Exactly one reference contact is required.");
         }
         employee.getContacts().clear();
 
-        Contact ref = ContactMapper.toEntity(req.referenceContact(), employee);
+        Contact ref = ContactMapper.toEntity(req.referenceContact());
         ref.setType(ContactType.REFERENCE);
         employee.addContact(ref);
 
         for (var emReq : req.emergencyContacts()) {
-            Contact em = ContactMapper.toEntity(emReq, employee);
+            Contact em = ContactMapper.toEntity(emReq);
             em.setType(ContactType.EMERGENCY);
             employee.addContact(em);
         }
 
-        // ── visa (citizenship-dependent) ─────────────────────────────────────
         if (employee.getCitizenshipStatus() == CitizenshipStatus.NON_RESIDENT) {
             if (req.visaInfo() == null) {
                 throw new ValidationException("Visa information is required for non-residents.");
@@ -132,18 +123,18 @@ public class OnboardingServiceImpl implements OnboardingService {
                 throw new ValidationException(
                         "visaTypeOther must be provided when visa type is OTHER.");
             }
-            // Deactivate prior visa records, preserving history
-            employee.getVisaStatuses().forEach(v -> v.setActiveFlag(false));
-            employee.addVisaStatus(VisaStatusMapper.toEntity(req.visaInfo(), employee));
+            List<VisaStatus> existing = visaStatusRepository.findByEmployeeId(employee.getId());
+            existing.forEach(v -> v.setActiveFlag(false));
+            visaStatusRepository.saveAll(existing);
+            visaStatusRepository.save(VisaStatusMapper.toEntity(req.visaInfo(), employee));
         } else {
-            // CITIZEN / GREEN_CARD — deactivate any stale visa records
-            employee.getVisaStatuses().forEach(v -> v.setActiveFlag(false));
+            List<VisaStatus> existing = visaStatusRepository.findByEmployeeId(employee.getId());
+            existing.forEach(v -> v.setActiveFlag(false));
+            visaStatusRepository.saveAll(existing);
         }
 
-        // ── required document check ──────────────────────────────────────────
         validateRequiredDocuments(employee, req);
 
-        // ── update application ───────────────────────────────────────────────
         application.setStatus(ApplicationStatus.PENDING);
         application.setSubmittedAt(LocalDateTime.now());
 
@@ -152,8 +143,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     }
 
     @Override
-    @Transactional
-    public OnboardingApplicationResponse reviewApplication(Long applicationId,
+    public OnboardingApplicationResponse reviewApplication(String applicationId,
                                                            ReviewApplicationRequest req) {
         OnboardingApplication application = onboardingApplicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -212,11 +202,14 @@ public class OnboardingServiceImpl implements OnboardingService {
     }
 
     private void emitNotification(OnboardingApplication application) {
-        Employee employee = application.getEmployee();
+        Employee employee = employeeRepository.findById(application.getEmployeeId())
+                .orElse(null);
+        if (employee == null) return;
+
         boolean approved = application.getStatus() == ApplicationStatus.APPROVED;
 
         employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
-                employee.getId(),
+                employee.getUserId(),
                 employee.getEmail(),
                 approved ? "ONBOARDING_APPROVED" : "ONBOARDING_REJECTED",
                 approved

@@ -10,17 +10,17 @@ public interface DocumentService {
 
     DocumentResponse uploadDocument(MultipartFile file, DocumentUploadMetadata meta);
 
-    DocumentResponse getDocumentById(Long documentId);
+    DocumentResponse getDocumentById(String documentId);
 
     List<DocumentResponse> getMyDocuments();
 
-    List<DocumentResponse> getDocumentsByEmployeeId(Long employeeId);
+    List<DocumentResponse> getDocumentsByEmployeeId(String employeeId);
 
-    byte[] downloadDocument(Long documentId);
+    byte[] downloadDocument(String documentId);
 
-    String getPresignedUrl(Long documentId);
+    String getPresignedUrl(String documentId);
 
-    DocumentResponse addHrComment(Long documentId, String comment);
+    DocumentResponse addHrComment(String documentId, String comment);
 
-    void deleteDocument(Long documentId);
+    void deleteDocument(String documentId);
 }

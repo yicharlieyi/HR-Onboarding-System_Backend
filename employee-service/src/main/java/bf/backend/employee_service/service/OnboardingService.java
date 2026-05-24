@@ -14,7 +14,7 @@ public interface OnboardingService {
 
     OnboardingApplicationResponse submitApplication(OnboardingApplicationRequest req);
 
-    OnboardingApplicationResponse reviewApplication(Long applicationId, ReviewApplicationRequest req);
+    OnboardingApplicationResponse reviewApplication(String applicationId, ReviewApplicationRequest req);
 
     List<OnboardingApplicationResponse> listPendingApplications();
 }

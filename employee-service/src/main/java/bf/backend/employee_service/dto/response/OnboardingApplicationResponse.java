@@ -5,8 +5,8 @@ import bf.backend.employee_service.entity.ApplicationStatus;
 import java.time.LocalDateTime;
 
 public record OnboardingApplicationResponse(
-        Long id,
-        Long employeeId,
+        String id,
+        String employeeId,
         ApplicationStatus status,
         String hrFeedback,
         LocalDateTime submittedAt,

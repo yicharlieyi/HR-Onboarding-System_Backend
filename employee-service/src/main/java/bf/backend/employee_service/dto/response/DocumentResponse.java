@@ -5,7 +5,7 @@ import bf.backend.employee_service.entity.DocumentType;
 import java.time.LocalDateTime;
 
 public record DocumentResponse(
-        Long id,
+        String id,
         DocumentType documentType,
         String s3Key,
         String title,

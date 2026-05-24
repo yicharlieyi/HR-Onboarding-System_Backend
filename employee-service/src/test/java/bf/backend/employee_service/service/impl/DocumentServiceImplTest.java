@@ -33,8 +33,8 @@ import static org.mockito.Mockito.*;
 class DocumentServiceImplTest {
 
     private static final Long USER_ID = 1L;
-    private static final Long EMPLOYEE_ID = 10L;
-    private static final Long DOC_ID = 50L;
+    private static final String EMPLOYEE_ID = "10";
+    private static final String DOC_ID = "50";
 
     @Mock private EmployeeRepository employeeRepository;
     @Mock private PersonalDocumentRepository personalDocumentRepository;
@@ -255,7 +255,7 @@ class DocumentServiceImplTest {
 
     private Employee buildOtherEmployee() {
         Employee e = new Employee();
-        e.setId(99L);
+        e.setId("99");
         e.setUserId(USER_ID);
         e.setFirstName("Bob");
         e.setLastName("Jones");
@@ -267,7 +267,7 @@ class DocumentServiceImplTest {
     private PersonalDocument buildDocument(Employee owner) {
         PersonalDocument doc = new PersonalDocument();
         doc.setId(DOC_ID);
-        doc.setEmployee(owner);
+        doc.setEmployeeId(owner.getId());
         doc.setDocumentType(DocumentType.OTHER);
         doc.setS3Key("documents/10/uuid-resume.pdf");
         doc.setTitle("Resume");

@@ -7,6 +7,9 @@ import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.UnauthorizedActionException;
 import bf.backend.employee_service.repository.EmployeeRepository;
+import bf.backend.employee_service.repository.OnboardingApplicationRepository;
+import bf.backend.employee_service.repository.PersonalDocumentRepository;
+import bf.backend.employee_service.repository.VisaStatusRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,10 +33,12 @@ import static org.mockito.Mockito.*;
 class EmployeeProfileServiceImplTest {
 
     private static final Long USER_ID = 1L;
-    private static final Long EMPLOYEE_ID = 10L;
+    private static final String EMPLOYEE_ID = "10";
 
-    @Mock
-    private EmployeeRepository employeeRepository;
+    @Mock private EmployeeRepository employeeRepository;
+    @Mock private VisaStatusRepository visaStatusRepository;
+    @Mock private PersonalDocumentRepository personalDocumentRepository;
+    @Mock private OnboardingApplicationRepository onboardingApplicationRepository;
 
     @InjectMocks
     private EmployeeProfileServiceImpl service;
@@ -87,16 +92,16 @@ class EmployeeProfileServiceImplTest {
     @Test
     void getProfileById_throwsForDifferentEmployee() {
         Employee other = new Employee();
-        other.setId(99L);
+        other.setId("99");
         other.setUserId(99L);
         other.setFirstName("Bob");
         other.setLastName("Jones");
         other.setEmail("bob@example.com");
         other.setCitizenshipStatus(CitizenshipStatus.CITIZEN);
 
-        when(employeeRepository.findById(99L)).thenReturn(Optional.of(other));
+        when(employeeRepository.findById("99")).thenReturn(Optional.of(other));
 
-        assertThatThrownBy(() -> service.getProfileById(99L))
+        assertThatThrownBy(() -> service.getProfileById("99"))
                 .isInstanceOf(UnauthorizedActionException.class);
     }
 
@@ -104,16 +109,16 @@ class EmployeeProfileServiceImplTest {
     void getProfileById_hrCanAccessAnyProfile() {
         setAuth(USER_ID, "HR");
         Employee other = new Employee();
-        other.setId(99L);
+        other.setId("99");
         other.setUserId(99L);
         other.setFirstName("Bob");
         other.setLastName("Jones");
         other.setEmail("bob@example.com");
         other.setCitizenshipStatus(CitizenshipStatus.CITIZEN);
 
-        when(employeeRepository.findById(99L)).thenReturn(Optional.of(other));
+        when(employeeRepository.findById("99")).thenReturn(Optional.of(other));
 
-        var result = service.getProfileById(99L);
+        var result = service.getProfileById("99");
 
         assertThat(result.firstName()).isEqualTo("Bob");
     }

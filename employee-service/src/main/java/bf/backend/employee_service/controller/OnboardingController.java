@@ -67,7 +67,7 @@ public class OnboardingController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     @ApiResponse(responseCode = "404", description = "Application not found")
     public ResponseEntity<OnboardingApplicationResponse> reviewApplication(
-            @PathVariable Long applicationId,
+            @PathVariable String applicationId,
             @RequestBody @Valid ReviewApplicationRequest req) {
         return ResponseEntity.ok(onboardingService.reviewApplication(applicationId, req));
     }
