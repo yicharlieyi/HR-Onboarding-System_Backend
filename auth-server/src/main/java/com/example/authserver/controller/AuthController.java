@@ -4,6 +4,7 @@ import com.example.authserver.dto.request.GenerateTokenRequest;
 import com.example.authserver.dto.request.LoginRequest;
 import com.example.authserver.dto.request.RegisterRequest;
 import com.example.authserver.dto.response.AuthResponse;
+import com.example.authserver.dto.response.DataResponse;
 import com.example.authserver.dto.response.GenerateTokenResponse;
 import com.example.authserver.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,5 +41,11 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody RegisterRequest request) {
         authService.register(request);
+    }
+
+    @GetMapping("/token/validate")
+    public DataResponse validateToken(@RequestParam String token) {
+        authService.validateRegistrationToken(token);
+        return DataResponse.builder().message("Token is valid").build();
     }
 }
