@@ -8,16 +8,16 @@ import java.util.Optional;
 
 public interface ApplicationWorkFlowRepository extends JpaRepository<ApplicationWorkFlow, Integer> {
     // Employee: get all applications by employeeId
-    List<ApplicationWorkFlow> findByEmployeeId(Integer employeeId);
+    List<ApplicationWorkFlow> findByEmployeeId(Long employeeId);
 
     // Employee: get all applications by status
-    Optional<ApplicationWorkFlow> findByEmployeeIdAndStatus(Integer employeeId, String status);
+    Optional<ApplicationWorkFlow> findByEmployeeIdAndStatus(Long employeeId, String status);
 
     // check if there is an ongoing application
-    Optional<ApplicationWorkFlow> findByEmployeeIdAndStatusNot(Integer employeeId, String status);
+    Optional<ApplicationWorkFlow> findByEmployeeIdAndStatusNot(Long employeeId, String status);
 
     // Employee + HR: get application by employeeId and applicationType
-    Optional<ApplicationWorkFlow> findByEmployeeIdAndApplicationType(Integer employeeId, String applicationType);
+    Optional<ApplicationWorkFlow> findByEmployeeIdAndApplicationType(Long employeeId, String applicationType);
 
     // HR: get all applications by status
     List<ApplicationWorkFlow> findByStatus(String status);

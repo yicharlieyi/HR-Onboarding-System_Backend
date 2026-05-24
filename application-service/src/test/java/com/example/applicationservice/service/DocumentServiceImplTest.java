@@ -160,7 +160,7 @@ class DocumentServiceImplTest {
     private ApplicationWorkFlow application(Integer id) {
         return ApplicationWorkFlow.builder()
                 .id(id)
-                .employeeId(1)
+                .employeeId(1L)
                 .status("Open")
                 .applicationType("ONBOARDING")
                 .createDate(LocalDateTime.now())

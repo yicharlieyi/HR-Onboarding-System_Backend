@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS application_workflow;
 
 CREATE TABLE application_workflow (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    employee_id INT NOT NULL,
+    employee_id BIGINT NOT NULL,
     create_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_modification_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 	-- Open, Rejected, Completed, and any NECESSARY STATUS 

@@ -41,19 +41,19 @@ class ApplicationServiceImplTest {
     @Test
     void createApplication_createsOpenApplicationWhenNoOngoingApplicationExists() {
         ApplicationRequest request = ApplicationRequest.builder()
-                .employeeId(1)
+                .employeeId(1L)
                 .applicationType("ONBOARDING")
                 .build();
-        ApplicationWorkFlow savedApplication = application(10, 1, "Open", "ONBOARDING");
+        ApplicationWorkFlow savedApplication = application(10, 1L, "Open", "ONBOARDING");
 
-        when(applicationRepository.findByEmployeeIdAndApplicationType(1, "ONBOARDING"))
+        when(applicationRepository.findByEmployeeIdAndApplicationType(1L, "ONBOARDING"))
                 .thenReturn(Optional.empty());
         when(applicationRepository.save(any(ApplicationWorkFlow.class))).thenReturn(savedApplication);
 
         ApplicationResponse response = applicationService.createApplication(request);
 
         assertThat(response.getId()).isEqualTo(10);
-        assertThat(response.getEmployeeId()).isEqualTo(1);
+        assertThat(response.getEmployeeId()).isEqualTo(1L);
         assertThat(response.getStatus()).isEqualTo("Open");
         assertThat(response.getCurrentStep()).isEqualTo("ONBOARDING_SUBMITTED");
 
@@ -67,13 +67,13 @@ class ApplicationServiceImplTest {
     @Test
     void createApplication_setsOptStemInitialStep() {
         ApplicationRequest request = ApplicationRequest.builder()
-                .employeeId(1)
+                .employeeId(1L)
                 .applicationType("OPT_STEM")
                 .build();
-        ApplicationWorkFlow savedApplication = application(10, 1, "Open", "OPT_STEM");
+        ApplicationWorkFlow savedApplication = application(10, 1L, "Open", "OPT_STEM");
         savedApplication.setCurrentStep("I983_DOWNLOADED");
 
-        when(applicationRepository.findByEmployeeIdAndApplicationType(1, "OPT_STEM"))
+        when(applicationRepository.findByEmployeeIdAndApplicationType(1L, "OPT_STEM"))
                 .thenReturn(Optional.empty());
         when(applicationRepository.save(any(ApplicationWorkFlow.class))).thenReturn(savedApplication);
 
@@ -85,12 +85,12 @@ class ApplicationServiceImplTest {
     @Test
     void createApplication_throwsWhenEmployeeHasOngoingApplicationOfSameType() {
         ApplicationRequest request = ApplicationRequest.builder()
-                .employeeId(1)
+                .employeeId(1L)
                 .applicationType("ONBOARDING")
                 .build();
 
-        when(applicationRepository.findByEmployeeIdAndApplicationType(1, "ONBOARDING"))
-                .thenReturn(Optional.of(application(10, 1, "Open", "ONBOARDING")));
+        when(applicationRepository.findByEmployeeIdAndApplicationType(1L, "ONBOARDING"))
+                .thenReturn(Optional.of(application(10, 1L, "Open", "ONBOARDING")));
 
         assertThatThrownBy(() -> applicationService.createApplication(request))
                 .isInstanceOf(DuplicateApplicationException.class)
@@ -100,13 +100,13 @@ class ApplicationServiceImplTest {
     @Test
     void createApplication_allowsNewApplicationWhenPreviousSameTypeIsCompleted() {
         ApplicationRequest request = ApplicationRequest.builder()
-                .employeeId(1)
+                .employeeId(1L)
                 .applicationType("ONBOARDING")
                 .build();
-        ApplicationWorkFlow savedApplication = application(11, 1, "Open", "ONBOARDING");
+        ApplicationWorkFlow savedApplication = application(11, 1L, "Open", "ONBOARDING");
 
-        when(applicationRepository.findByEmployeeIdAndApplicationType(1, "ONBOARDING"))
-                .thenReturn(Optional.of(application(10, 1, "Completed", "ONBOARDING")));
+        when(applicationRepository.findByEmployeeIdAndApplicationType(1L, "ONBOARDING"))
+                .thenReturn(Optional.of(application(10, 1L, "Completed", "ONBOARDING")));
         when(applicationRepository.save(any(ApplicationWorkFlow.class))).thenReturn(savedApplication);
 
         ApplicationResponse response = applicationService.createApplication(request);
@@ -117,7 +117,7 @@ class ApplicationServiceImplTest {
 
     @Test
     void getApplicationById_returnsApplication() {
-        when(applicationRepository.findById(10)).thenReturn(Optional.of(application(10, 1, "Open", "ONBOARDING")));
+        when(applicationRepository.findById(10)).thenReturn(Optional.of(application(10, 1L, "Open", "ONBOARDING")));
 
         ApplicationResponse response = applicationService.getApplicationById(10);
 
@@ -136,19 +136,19 @@ class ApplicationServiceImplTest {
 
     @Test
     void getApplicationsByEmployeeId_returnsEmployeeApplications() {
-        when(applicationRepository.findByEmployeeId(1))
-                .thenReturn(List.of(application(10, 1, "Open", "ONBOARDING")));
+        when(applicationRepository.findByEmployeeId(1L))
+                .thenReturn(List.of(application(10, 1L, "Open", "ONBOARDING")));
 
-        List<ApplicationResponse> response = applicationService.getApplicationsByEmployeeId(1);
+        List<ApplicationResponse> response = applicationService.getApplicationsByEmployeeId(1L);
 
         assertThat(response).hasSize(1);
-        assertThat(response.get(0).getEmployeeId()).isEqualTo(1);
+        assertThat(response.get(0).getEmployeeId()).isEqualTo(1L);
     }
 
     @Test
     void getApplicationsByStatus_returnsMatchingApplications() {
         when(applicationRepository.findByStatus("Open"))
-                .thenReturn(List.of(application(10, 1, "Open", "ONBOARDING")));
+                .thenReturn(List.of(application(10, 1L, "Open", "ONBOARDING")));
 
         List<ApplicationResponse> response = applicationService.getApplicationsByStatus("Open");
 
@@ -159,7 +159,7 @@ class ApplicationServiceImplTest {
     @Test
     void getApplicationsByType_returnsMatchingApplications() {
         when(applicationRepository.findByApplicationType("OPT_STEM"))
-                .thenReturn(List.of(application(20, 1, "Open", "OPT_STEM")));
+                .thenReturn(List.of(application(20, 1L, "Open", "OPT_STEM")));
 
         List<ApplicationResponse> response = applicationService.getApplicationsByType("OPT_STEM");
 
@@ -169,7 +169,7 @@ class ApplicationServiceImplTest {
 
     @Test
     void reviewApplication_updatesOpenApplication() {
-        ApplicationWorkFlow application = application(10, 1, "Open", "ONBOARDING");
+        ApplicationWorkFlow application = application(10, 1L, "Open", "ONBOARDING");
         ApplicationReviewRequest request = ApplicationReviewRequest.builder()
                 .status("Completed")
                 .comment("Approved")
@@ -195,7 +195,7 @@ class ApplicationServiceImplTest {
                 .build();
 
         when(applicationRepository.findById(10))
-                .thenReturn(Optional.of(application(10, 1, "Rejected", "ONBOARDING")));
+                .thenReturn(Optional.of(application(10, 1L, "Rejected", "ONBOARDING")));
 
         assertThatThrownBy(() -> applicationService.reviewApplication(10, request))
                 .isInstanceOf(InvalidApplicationStatusException.class)
@@ -209,7 +209,7 @@ class ApplicationServiceImplTest {
                 .build();
 
         when(applicationRepository.findById(10))
-                .thenReturn(Optional.of(application(10, 1, "Open", "ONBOARDING")));
+                .thenReturn(Optional.of(application(10, 1L, "Open", "ONBOARDING")));
 
         assertThatThrownBy(() -> applicationService.reviewApplication(10, request))
                 .isInstanceOf(InvalidApplicationStatusException.class)
@@ -218,7 +218,7 @@ class ApplicationServiceImplTest {
 
     @Test
     void advanceWorkflow_updatesCurrentStepForOpenApplication() {
-        ApplicationWorkFlow application = application(10, 1, "Open", "OPT_STEM");
+        ApplicationWorkFlow application = application(10, 1L, "Open", "OPT_STEM");
         AdvanceWorkflowRequest request = AdvanceWorkflowRequest.builder()
                 .currentStep("I20_UPLOADED")
                 .comment("Uploaded new I-20")
@@ -241,7 +241,7 @@ class ApplicationServiceImplTest {
                 .build();
 
         when(applicationRepository.findById(10))
-                .thenReturn(Optional.of(application(10, 1, "Completed", "OPT_STEM")));
+                .thenReturn(Optional.of(application(10, 1L, "Completed", "OPT_STEM")));
 
         assertThatThrownBy(() -> applicationService.advanceWorkflow(10, request))
                 .isInstanceOf(InvalidApplicationStatusException.class)
@@ -261,7 +261,7 @@ class ApplicationServiceImplTest {
                 .hasMessageContaining("Application not found");
     }
 
-    private ApplicationWorkFlow application(Integer id, Integer employeeId, String status, String type) {
+    private ApplicationWorkFlow application(Integer id, Long employeeId, String status, String type) {
         return ApplicationWorkFlow.builder()
                 .id(id)
                 .employeeId(employeeId)

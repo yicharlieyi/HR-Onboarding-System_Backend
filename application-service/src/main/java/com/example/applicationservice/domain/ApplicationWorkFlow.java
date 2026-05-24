@@ -20,7 +20,7 @@ public class ApplicationWorkFlow {
     private Integer id;
 
     @Column(name = "employee_id", nullable = false)
-    private Integer employeeId;
+    private Long employeeId;
 
     @Column(name = "create_date", nullable = false, updatable = false)
     private LocalDateTime createDate;
