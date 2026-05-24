@@ -21,7 +21,8 @@
       "PowerShell(cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; $env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; .\\\\mvnw test-compile -q 2>&1 | Select-Object -First 120)",
       "Bash(mvn test *)",
       "PowerShell($env:JAVA_HOME = \"C:\\\\Program Files\\\\Java\\\\jdk-21\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw test 2>&1 | Select-Object -Last 80)",
-      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw test 2>&1 | Select-Object -Last 80)"
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw test 2>&1 | Select-Object -Last 80)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\User\\\\.jdks\\\\ms-21.0.11\"; cd \"C:\\\\Users\\\\User\\\\IdeaProjects\\\\bf-project-backend\\\\employee-service\"; .\\\\mvnw test 2>&1 | Select-Object -Last 30)"
     ]
   }
 }

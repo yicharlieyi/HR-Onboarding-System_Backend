@@ -18,15 +18,15 @@ public class EmployeeEventPublisher {
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public void publishVisaWorkflowEvent(VisaWorkflowEvent event) {
-        String key = event.employeeId().toString();
+        String key = event.userId().toString();
         kafkaTemplate.send(VISA_TOPIC, key, event)
                 .whenComplete((result, ex) -> {
                     if (ex != null) {
                         log.error("Failed to publish VisaWorkflowEvent [{}] for employeeId={}: {}",
-                                event.eventType(), event.employeeId(), ex.getMessage());
+                                event.eventType(), event.userId(), ex.getMessage());
                     } else {
                         log.debug("Published VisaWorkflowEvent [{}] employeeId={} -> {}:{} offset={}",
-                                event.eventType(), event.employeeId(),
+                                event.eventType(), event.userId(),
                                 result.getRecordMetadata().topic(),
                                 result.getRecordMetadata().partition(),
                                 result.getRecordMetadata().offset());
