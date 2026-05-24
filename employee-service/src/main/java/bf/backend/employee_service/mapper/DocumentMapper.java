@@ -24,7 +24,7 @@ public final class DocumentMapper {
 
     public static PersonalDocument toEntity(DocumentUploadMetadata meta, String s3Key, Employee employee) {
         PersonalDocument doc = new PersonalDocument();
-        doc.setEmployee(employee);
+        doc.setEmployeeId(employee.getId());
         doc.setDocumentType(meta.documentType());
         doc.setS3Key(s3Key);
         doc.setTitle(meta.title());

@@ -37,8 +37,8 @@ import static org.mockito.Mockito.*;
 class VisaStatusServiceImplTest {
 
     private static final Long USER_ID = 1L;
-    private static final Long EMPLOYEE_ID = 10L;
-    private static final Long VISA_ID = 200L;
+    private static final String EMPLOYEE_ID = "10";
+    private static final String VISA_ID = "200";
     private static final String STEM_OPT_TYPE = "VISA_STEM_OPT";
 
     @Mock private EmployeeRepository employeeRepository;
@@ -236,6 +236,7 @@ class VisaStatusServiceImplTest {
         setAuth(USER_ID, "HR");
         when(visaStatusRepository.findById(VISA_ID)).thenReturn(Optional.of(stemOptVisa));
         when(visaStatusRepository.save(stemOptVisa)).thenReturn(stemOptVisa);
+        when(employeeRepository.findById(EMPLOYEE_ID)).thenReturn(Optional.of(employee));
 
         service.reviewStemOptApplication(VISA_ID,
                 new ReviewApplicationRequest(ApplicationStatus.APPROVED, "All good"));
@@ -254,6 +255,7 @@ class VisaStatusServiceImplTest {
         setAuth(USER_ID, "HR");
         when(visaStatusRepository.findById(VISA_ID)).thenReturn(Optional.of(stemOptVisa));
         when(visaStatusRepository.save(stemOptVisa)).thenReturn(stemOptVisa);
+        when(employeeRepository.findById(EMPLOYEE_ID)).thenReturn(Optional.of(employee));
 
         service.reviewStemOptApplication(VISA_ID,
                 new ReviewApplicationRequest(ApplicationStatus.REJECTED, "Missing docs"));
@@ -285,6 +287,7 @@ class VisaStatusServiceImplTest {
     @Test
     void listAllVisaStatuses_includesStemOptCurrentStep() {
         when(visaStatusRepository.findAllByActiveFlagTrue()).thenReturn(List.of(stemOptVisa));
+        when(employeeRepository.findById(EMPLOYEE_ID)).thenReturn(Optional.of(employee));
         when(personalDocumentRepository.findByEmployeeIdAndApplicationTypeOrderByCreatedAtDesc(
                 EMPLOYEE_ID, STEM_OPT_TYPE)).thenReturn(List.of());
 
@@ -311,7 +314,7 @@ class VisaStatusServiceImplTest {
     private VisaStatus buildVisa(VisaType type) {
         VisaStatus vs = new VisaStatus();
         vs.setId(VISA_ID);
-        vs.setEmployee(employee);
+        vs.setEmployeeId(EMPLOYEE_ID);
         vs.setVisaType(type);
         vs.setActiveFlag(true);
         return vs;
@@ -319,7 +322,7 @@ class VisaStatusServiceImplTest {
 
     private PersonalDocument buildDoc(DocumentType type) {
         PersonalDocument doc = new PersonalDocument();
-        doc.setEmployee(employee);
+        doc.setEmployeeId(EMPLOYEE_ID);
         doc.setDocumentType(type);
         doc.setApplicationType(STEM_OPT_TYPE);
         doc.setS3Key("some/key");

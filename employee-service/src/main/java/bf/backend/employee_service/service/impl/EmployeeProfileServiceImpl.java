@@ -3,25 +3,29 @@ package bf.backend.employee_service.service.impl;
 import bf.backend.employee_service.dto.request.*;
 import bf.backend.employee_service.dto.response.EmployeeFullProfileResponse;
 import bf.backend.employee_service.dto.response.EmployeeProfileResponse;
-import bf.backend.employee_service.entity.Address;
-import bf.backend.employee_service.entity.Contact;
-import bf.backend.employee_service.entity.Employee;
+import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.UnauthorizedActionException;
 import bf.backend.employee_service.mapper.EmployeeMapper;
+import bf.backend.employee_service.repository.OnboardingApplicationRepository;
+import bf.backend.employee_service.repository.PersonalDocumentRepository;
 import bf.backend.employee_service.repository.EmployeeRepository;
+import bf.backend.employee_service.repository.VisaStatusRepository;
 import bf.backend.employee_service.service.EmployeeProfileService;
 import bf.backend.employee_service.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
     private final EmployeeRepository employeeRepository;
+    private final VisaStatusRepository visaStatusRepository;
+    private final PersonalDocumentRepository personalDocumentRepository;
+    private final OnboardingApplicationRepository onboardingApplicationRepository;
 
     @Override
     public EmployeeProfileResponse getMyProfile() {
@@ -29,36 +33,35 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         Employee employee = employeeRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee profile not found for current user"));
-        return EmployeeMapper.toProfileResponse(employee);
+        return buildProfileResponse(employee);
     }
 
     @Override
-    public EmployeeProfileResponse getProfileById(Long employeeId) {
+    public EmployeeProfileResponse getProfileById(String employeeId) {
         Employee employee = findById(employeeId);
         checkAccess(employee);
-        return EmployeeMapper.toProfileResponse(employee);
+        return buildProfileResponse(employee);
     }
 
     @Override
-    public EmployeeFullProfileResponse getFullProfileById(Long employeeId) {
-        return EmployeeMapper.toFullProfileResponse(findById(employeeId));
+    public EmployeeFullProfileResponse getFullProfileById(String employeeId) {
+        Employee employee = findById(employeeId);
+        return buildFullProfileResponse(employee);
     }
 
     @Override
-    @Transactional
-    public EmployeeProfileResponse updateName(Long employeeId, UpdateNameRequest req) {
+    public EmployeeProfileResponse updateName(String employeeId, UpdateNameRequest req) {
         Employee employee = findById(employeeId);
         checkAccess(employee);
         employee.setFirstName(req.firstName());
         employee.setLastName(req.lastName());
         employee.setMiddleName(req.middleName());
         employee.setPreferredName(req.preferredName());
-        return EmployeeMapper.toProfileResponse(employeeRepository.save(employee));
+        return buildProfileResponse(employeeRepository.save(employee));
     }
 
     @Override
-    @Transactional
-    public EmployeeProfileResponse updateAddress(Long employeeId, UpdateAddressRequest req) {
+    public EmployeeProfileResponse updateAddress(String employeeId, UpdateAddressRequest req) {
         Employee employee = findById(employeeId);
         checkAccess(employee);
 
@@ -78,17 +81,14 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         address.setState(req.state());
         address.setZipCode(req.zipCode());
 
-        return EmployeeMapper.toProfileResponse(employeeRepository.save(employee));
+        return buildProfileResponse(employeeRepository.save(employee));
     }
 
     @Override
-    @Transactional
-    public EmployeeProfileResponse updateContact(Long employeeId, UpdateContactRequest req) {
+    public EmployeeProfileResponse updateContact(String employeeId, UpdateContactRequest req) {
         Employee employee = findById(employeeId);
         checkAccess(employee);
 
-        // For REFERENCE: find the single existing one or create it.
-        // For EMERGENCY: update the first existing one, or create a new one.
         Contact contact = employee.getContacts().stream()
                 .filter(c -> c.getType() == req.type())
                 .findFirst()
@@ -108,12 +108,11 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         contact.setRelationship(req.relationship());
         contact.setAddress(req.address());
 
-        return EmployeeMapper.toProfileResponse(employeeRepository.save(employee));
+        return buildProfileResponse(employeeRepository.save(employee));
     }
 
     @Override
-    @Transactional
-    public EmployeeProfileResponse updateEmployment(Long employeeId, UpdateEmploymentRequest req) {
+    public EmployeeProfileResponse updateEmployment(String employeeId, UpdateEmploymentRequest req) {
         Employee employee = findById(employeeId);
         checkAccess(employee);
         employee.setEmploymentStartDate(req.employmentStartDate());
@@ -121,12 +120,12 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         employee.setDriverLicense(req.driverLicense());
         employee.setDriverLicenseExpiration(req.driverLicenseExpiration());
         employee.setHouseId(req.houseId());
-        return EmployeeMapper.toProfileResponse(employeeRepository.save(employee));
+        return buildProfileResponse(employeeRepository.save(employee));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────
 
-    private Employee findById(Long employeeId) {
+    private Employee findById(String employeeId) {
         return employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee not found: " + employeeId));
@@ -138,5 +137,27 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
             throw new UnauthorizedActionException(
                     "Access denied to employee profile " + employee.getId());
         }
+    }
+
+    private EmployeeProfileResponse buildProfileResponse(Employee employee) {
+        List<VisaStatus> visaStatuses = visaStatusRepository
+                .findByEmployeeIdOrderByLastModificationDateDesc(employee.getId());
+        List<PersonalDocument> documents = personalDocumentRepository
+                .findByEmployeeIdOrderByCreatedAtDesc(employee.getId());
+        List<OnboardingApplication> applications = onboardingApplicationRepository
+                .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
+                .map(List::of).orElse(List.of());
+        return EmployeeMapper.toProfileResponse(employee, visaStatuses, documents, applications);
+    }
+
+    private EmployeeFullProfileResponse buildFullProfileResponse(Employee employee) {
+        List<VisaStatus> visaStatuses = visaStatusRepository
+                .findByEmployeeIdOrderByLastModificationDateDesc(employee.getId());
+        List<PersonalDocument> documents = personalDocumentRepository
+                .findByEmployeeIdOrderByCreatedAtDesc(employee.getId());
+        List<OnboardingApplication> applications = onboardingApplicationRepository
+                .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
+                .map(List::of).orElse(List.of());
+        return EmployeeMapper.toFullProfileResponse(employee, visaStatuses, documents, applications);
     }
 }

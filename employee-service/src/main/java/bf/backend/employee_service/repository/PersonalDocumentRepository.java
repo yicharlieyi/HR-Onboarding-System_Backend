@@ -2,19 +2,19 @@ package bf.backend.employee_service.repository;
 
 import bf.backend.employee_service.entity.DocumentType;
 import bf.backend.employee_service.entity.PersonalDocument;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface PersonalDocumentRepository extends JpaRepository<PersonalDocument, Long> {
+public interface PersonalDocumentRepository extends MongoRepository<PersonalDocument, String> {
 
-    List<PersonalDocument> findByEmployeeIdOrderByCreatedAtDesc(Long employeeId);
+    List<PersonalDocument> findByEmployeeIdOrderByCreatedAtDesc(String employeeId);
 
     List<PersonalDocument> findByEmployeeIdAndApplicationTypeOrderByCreatedAtDesc(
-            Long employeeId, String applicationType);
+            String employeeId, String applicationType);
 
     boolean existsByEmployeeIdAndApplicationTypeAndDocumentType(
-            Long employeeId, String applicationType, DocumentType documentType);
+            String employeeId, String applicationType, DocumentType documentType);
 }

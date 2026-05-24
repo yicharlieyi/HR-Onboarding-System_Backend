@@ -6,7 +6,7 @@ import bf.backend.employee_service.entity.VisaType;
 import java.time.LocalDate;
 
 public record VisaSummaryResponse(
-        Long employeeId,
+        String employeeId,
         String firstName,
         String lastName,
         VisaType workAuth,

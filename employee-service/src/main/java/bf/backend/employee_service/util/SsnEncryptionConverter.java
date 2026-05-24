@@ -1,7 +1,5 @@
 package bf.backend.employee_service.util;
 
-import jakarta.persistence.AttributeConverter;
-import jakarta.persistence.Converter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -13,15 +11,13 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
 
-@Converter
 @Component
-public class SsnEncryptionConverter implements AttributeConverter<String, String> {
+public class SsnEncryptionConverter {
 
     private static final int IV_LENGTH = 12;
     private static final int GCM_TAG_BITS = 128;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    // Static so the key is accessible regardless of which instance Hibernate uses
     private static byte[] keyBytes;
 
     @Value("${app.security.ssn-encryption-key}")
@@ -42,8 +38,7 @@ public class SsnEncryptionConverter implements AttributeConverter<String, String
         }
     }
 
-    @Override
-    public String convertToDatabaseColumn(String ssn) {
+    public String encrypt(String ssn) {
         if (ssn == null) return null;
         ensureKey();
         try {
@@ -65,15 +60,13 @@ public class SsnEncryptionConverter implements AttributeConverter<String, String
         }
     }
 
-    @Override
-    public String convertToEntityAttribute(String dbData) {
+    public String decrypt(String dbData) {
         if (dbData == null) return null;
         ensureKey();
         byte[] combined;
         try {
             combined = Base64.getDecoder().decode(dbData);
         } catch (IllegalArgumentException e) {
-            // Not valid Base64 — e.g. ENC_PLACEHOLDER in dev seed data
             return null;
         }
         if (combined.length < IV_LENGTH) return null;
