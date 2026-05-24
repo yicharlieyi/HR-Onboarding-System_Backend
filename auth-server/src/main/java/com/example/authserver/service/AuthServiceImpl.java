@@ -110,7 +110,7 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         EmailEvent emailEvent = EmailEvent.builder()
                 .to(request.getEmail())
                 .subject("You are invited to register")
-                .body("Please use the following link to register: " + token)
+                .body("Please use the token to register: " + token)
                 .build();
 
         kafkaTemplate.send(emailTopic, emailEvent);
