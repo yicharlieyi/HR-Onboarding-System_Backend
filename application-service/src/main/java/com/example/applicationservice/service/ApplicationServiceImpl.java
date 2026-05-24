@@ -1,6 +1,7 @@
 package com.example.applicationservice.service;
 
 import com.example.applicationservice.domain.ApplicationWorkFlow;
+import com.example.applicationservice.dto.request.AdvanceWorkflowRequest;
 import com.example.applicationservice.dto.request.ApplicationRequest;
 import com.example.applicationservice.dto.request.ApplicationReviewRequest;
 import com.example.applicationservice.dto.response.ApplicationResponse;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 public class ApplicationServiceImpl implements ApplicationService {
 
     private final ApplicationWorkFlowRepository applicationRepository;
+    private final EmailNotificationService emailNotificationService;
 
     @Override
     @Transactional
@@ -38,6 +40,7 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .employeeId(request.getEmployeeId())
                 .applicationType(request.getApplicationType())
                 .status("Open")
+                .currentStep(initialStepFor(request.getApplicationType()))
                 .createDate(LocalDateTime.now())
                 .lastModificationDate(LocalDateTime.now())
                 .build();
@@ -105,6 +108,29 @@ public class ApplicationServiceImpl implements ApplicationService {
         }
 
         application.setStatus(request.getStatus());
+        application.setCurrentStep(request.getStatus());
+        application.setComment(request.getComment());
+        application.setLastModificationDate(LocalDateTime.now());
+
+        ApplicationWorkFlow savedApplication = applicationRepository.save(application);
+        emailNotificationService.sendApplicationReviewEmail(savedApplication, request.getEmployeeEmail());
+
+        return toApplicationResponse(savedApplication);
+    }
+
+    @Override
+    @Transactional
+    public ApplicationResponse advanceWorkflow(Integer id, AdvanceWorkflowRequest request) {
+        ApplicationWorkFlow application = applicationRepository.findById(id)
+                .orElseThrow(() -> new ApplicationNotFoundException(
+                        "Application not found with id: " + id));
+
+        if (!application.getStatus().equals("Open")) {
+            throw new InvalidApplicationStatusException(
+                    "Application status is " + application.getStatus() + ", only Open applications can be advanced");
+        }
+
+        application.setCurrentStep(request.getCurrentStep());
         application.setComment(request.getComment());
         application.setLastModificationDate(LocalDateTime.now());
 
@@ -118,9 +144,17 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .createDate(application.getCreateDate())
                 .lastModificationDate(application.getLastModificationDate())
                 .status(application.getStatus())
+                .currentStep(application.getCurrentStep())
                 .comment(application.getComment())
                 .applicationType(application.getApplicationType())
                 .documents(List.of())
                 .build();
+    }
+
+    private String initialStepFor(String applicationType) {
+        if ("OPT_STEM".equals(applicationType)) {
+            return "I983_DOWNLOADED";
+        }
+        return "ONBOARDING_SUBMITTED";
     }
 }

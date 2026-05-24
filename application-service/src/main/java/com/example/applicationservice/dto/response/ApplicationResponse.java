@@ -16,6 +16,7 @@ public class ApplicationResponse {
     private LocalDateTime createDate;
     private LocalDateTime lastModificationDate;
     private String status;
+    private String currentStep;
     private String comment;
     private String applicationType;
     private List<DocumentResponse> documents;
