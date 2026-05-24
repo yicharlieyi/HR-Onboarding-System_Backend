@@ -10,4 +10,5 @@ public interface AuthService {
     GenerateTokenResponse generateRegistrationToken(GenerateTokenRequest request);
     AuthResponse login(LoginRequest request);
     void register(RegisterRequest request);
+    boolean validateRegistrationToken(String token);
 }
