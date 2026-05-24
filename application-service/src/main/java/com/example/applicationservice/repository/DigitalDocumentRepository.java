@@ -12,6 +12,10 @@ public interface DigitalDocumentRepository extends JpaRepository<DigitalDocument
     // Employee + HR: get documents by applicationId and type
     List<DigitalDocument> findByApplicationWorkFlowIdAndType(Integer applicationId, String type);
 
+    // Employee + HR: get documents by employee auth userId and application type
+    List<DigitalDocument> findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(
+            Long employeeId, String applicationType);
+
     // Onboarding: check all required documents uploaded before submission
     List<DigitalDocument> findByApplicationWorkFlowIdAndIsRequired(Integer applicationId, Integer isRequired);
 
