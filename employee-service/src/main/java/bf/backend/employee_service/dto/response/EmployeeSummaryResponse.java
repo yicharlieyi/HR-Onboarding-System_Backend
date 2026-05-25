@@ -7,6 +7,7 @@ public record EmployeeSummaryResponse(
         Long userId,
         String firstName,
         String lastName,
+        String preferredName,
         String email,
         String ssn,
         LocalDate employmentStartDate,
