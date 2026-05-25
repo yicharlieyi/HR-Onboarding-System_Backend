@@ -133,6 +133,7 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
                 .collect(Collectors.toList());
 
         return AuthUserDetail.builder()
+                .id(user.getId())
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .enabled(user.getActiveFlag() == 1)
