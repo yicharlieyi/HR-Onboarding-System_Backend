@@ -19,6 +19,9 @@ public interface ApplicationWorkFlowRepository extends JpaRepository<Application
     // Employee + HR: get application by employeeId and applicationType
     Optional<ApplicationWorkFlow> findByEmployeeIdAndApplicationType(Long employeeId, String applicationType);
 
+    // HR: get application workflows by employeeId and applicationType
+    List<ApplicationWorkFlow> findAllByEmployeeIdAndApplicationType(Long employeeId, String applicationType);
+
     // HR: get all applications by status
     List<ApplicationWorkFlow> findByStatus(String status);
 

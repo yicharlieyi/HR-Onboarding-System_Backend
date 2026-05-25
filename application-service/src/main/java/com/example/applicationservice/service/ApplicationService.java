@@ -17,6 +17,9 @@ public interface ApplicationService {
     // Employee: get all applications submitted by a specific employee
     List<ApplicationResponse> getApplicationsByEmployeeId(Long employeeId);
 
+    // HR: get applications by Auth userId and application type
+    List<ApplicationResponse> getApplicationsByEmployeeIdAndType(Long employeeId, String applicationType);
+
     // HR: get all applications in the system
     List<ApplicationResponse> getAllApplications();
 
