@@ -104,13 +104,12 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         registrationToken.setLastModificationDate(LocalDateTime.now());
         tokenRepository.save(registrationToken);
 
-        // need to confirm with
-        // String registrationLink = "http://localhost:3000/register?token=" + token;
+        String registrationLink = "http://localhost:5173/register?token=" + token;
 
         EmailEvent emailEvent = EmailEvent.builder()
                 .to(request.getEmail())
                 .subject("You are invited to register")
-                .body("Please use the token to register: " + token)
+                .body("Please use the registration link to register: " + registrationLink + "\nYour token is: " + token)
                 .build();
 
         kafkaTemplate.send(emailTopic, emailEvent);
