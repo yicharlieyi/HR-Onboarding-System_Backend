@@ -20,6 +20,7 @@ public class JwtProvider {
     public String createToken(UserDetails userDetails){
         Claims claims = Jwts.claims().setSubject(userDetails.getUsername());
         claims.put("roles", userDetails.getAuthorities());
+        claims.put("userId", ((AuthUserDetail) userDetails).getId());
 
         return Jwts.builder()
                 .setClaims(claims)
