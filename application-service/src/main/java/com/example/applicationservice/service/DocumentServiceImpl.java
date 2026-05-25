@@ -1,0 +1,99 @@
+package com.example.applicationservice.service;
+
+import com.example.applicationservice.domain.ApplicationWorkFlow;
+import com.example.applicationservice.domain.DigitalDocument;
+import com.example.applicationservice.dto.request.DocumentUploadRequest;
+import com.example.applicationservice.dto.response.DocumentResponse;
+import com.example.applicationservice.exception.ApplicationNotFoundException;
+import com.example.applicationservice.exception.DocumentNotFoundException;
+import com.example.applicationservice.exception.RequiredDocumentMissingException;
+import com.example.applicationservice.repository.ApplicationWorkFlowRepository;
+import com.example.applicationservice.repository.DigitalDocumentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class DocumentServiceImpl implements DocumentService {
+
+    private final DigitalDocumentRepository documentRepository;
+    private final ApplicationWorkFlowRepository applicationRepository;
+
+    @Override
+    @Transactional
+    public DocumentResponse uploadDocument(DocumentUploadRequest request) {
+        ApplicationWorkFlow application = applicationRepository.findById(request.getApplicationId())
+                .orElseThrow(() -> new ApplicationNotFoundException(
+                        "Application not found with id: " + request.getApplicationId()));
+
+        DigitalDocument document = DigitalDocument.builder()
+                .applicationWorkFlow(application)
+                .type(request.getType())
+                .isRequired(request.getIsRequired())
+                .path(request.getPath())
+                .description(request.getDescription())
+                .title(request.getTitle())
+                .build();
+
+        return toDocumentResponse(documentRepository.save(document));
+    }
+
+    @Override
+    public DocumentResponse getDocumentById(Integer id) {
+        DigitalDocument document = documentRepository.findById(id)
+                .orElseThrow(() -> new DocumentNotFoundException(
+                        "Document not found with id: " + id));
+        return toDocumentResponse(document);
+    }
+
+    @Override
+    public List<DocumentResponse> getDocumentsByApplicationId(Integer applicationId) {
+        return documentRepository.findByApplicationWorkFlowId(applicationId)
+                .stream()
+                .map(this::toDocumentResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DocumentResponse> getDocumentsByApplicationIdAndType(Integer applicationId, String type) {
+        return documentRepository.findByApplicationWorkFlowIdAndType(applicationId, type)
+                .stream()
+                .map(this::toDocumentResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DocumentResponse> getDocumentsByEmployeeIdAndApplicationType(Long employeeId, String applicationType) {
+        return documentRepository
+                .findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(employeeId, applicationType)
+                .stream()
+                .map(this::toDocumentResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void checkRequiredDocuments(Integer applicationId) {
+        List<DigitalDocument> requiredDocs = documentRepository
+                .findByApplicationWorkFlowIdAndIsRequired(applicationId, 1);
+        if (requiredDocs.isEmpty()) {
+            throw new RequiredDocumentMissingException(
+                    "No required documents found for application: " + applicationId);
+        }
+    }
+
+    private DocumentResponse toDocumentResponse(DigitalDocument document) {
+        return DocumentResponse.builder()
+                .id(document.getId())
+                .applicationId(document.getApplicationWorkFlow().getId())
+                .type(document.getType())
+                .isRequired(document.getIsRequired())
+                .path(document.getPath())
+                .description(document.getDescription())
+                .title(document.getTitle())
+                .build();
+    }
+}

@@ -9,6 +9,7 @@ import com.example.authserver.dto.request.LoginRequest;
 import com.example.authserver.dto.request.RegisterRequest;
 import com.example.authserver.dto.response.AuthResponse;
 import com.example.authserver.dto.response.GenerateTokenResponse;
+import com.example.authserver.event.EmailEvent;
 import com.example.authserver.exception.*;
 import com.example.authserver.repository.RegistrationTokenRepository;
 import com.example.authserver.repository.RoleRepository;
@@ -19,6 +20,7 @@ import com.example.authserver.security.JwtProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -48,6 +50,11 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
     @Value("${registration.token.expiration.hours}")
     private int tokenExpirationHours;
 
+    @Value("${kafka.topic.email}")
+    private String emailTopic;
+
+    private final KafkaTemplate<String, EmailEvent> kafkaTemplate;
+
 
     @Autowired
     public AuthServiceImpl(UserRepository userRepository,
@@ -55,13 +62,15 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
                            UserRoleRepository userRoleRepository,
                            RegistrationTokenRepository tokenRepository,
                            JwtProvider jwtProvider,
-                           @Lazy AuthenticationManager authenticationManager) {
+                           @Lazy AuthenticationManager authenticationManager,
+                           KafkaTemplate<String, EmailEvent> kafkaTemplate) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.userRoleRepository = userRoleRepository;
         this.tokenRepository = tokenRepository;
         this.jwtProvider = jwtProvider;
         this.authenticationManager = authenticationManager;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Override
@@ -94,6 +103,17 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         registrationToken.setCreateDate(LocalDateTime.now());
         registrationToken.setLastModificationDate(LocalDateTime.now());
         tokenRepository.save(registrationToken);
+
+        // need to confirm with
+        // String registrationLink = "http://localhost:3000/register?token=" + token;
+
+        EmailEvent emailEvent = EmailEvent.builder()
+                .to(request.getEmail())
+                .subject("You are invited to register")
+                .body("Please use the token to register: " + token)
+                .build();
+
+        kafkaTemplate.send(emailTopic, emailEvent);
 
         return GenerateTokenResponse.builder()
                 .token(token)
@@ -199,5 +219,21 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
 
         regToken.setUsedFlag(1);
         tokenRepository.save(regToken);
+    }
+
+    @Override
+    public boolean validateRegistrationToken(String token) {
+        RegistrationToken regToken = tokenRepository.findByToken(token)
+                .orElseThrow(() -> new InvalidTokenException("Invalid registration token"));
+
+        if (regToken.isExpired()) {
+            throw new TokenExpiredException("Registration token has expired");
+        }
+
+        if (regToken.getUsedFlag() == 1) {
+            throw new InvalidTokenException("Registration token has already been used");
+        }
+
+        return true;
     }
 }
