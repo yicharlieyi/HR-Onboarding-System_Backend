@@ -50,7 +50,7 @@ public class DocumentController {
     @ApiResponse(responseCode = "200", description = "Document list returned")
     @ApiResponse(responseCode = "403", description = "Not owner and not HR")
     public ResponseEntity<List<DocumentResponse>> getDocumentsByEmployeeId(
-            @PathVariable Long employeeId) {
+            @PathVariable String employeeId) {
         return ResponseEntity.ok(documentService.getDocumentsByEmployeeId(employeeId));
     }
 
@@ -59,7 +59,7 @@ public class DocumentController {
     @ApiResponse(responseCode = "200", description = "File bytes returned with Content-Disposition header")
     @ApiResponse(responseCode = "403", description = "Not owner and not HR")
     @ApiResponse(responseCode = "404", description = "Document not found")
-    public ResponseEntity<byte[]> downloadDocument(@PathVariable Long documentId) {
+    public ResponseEntity<byte[]> downloadDocument(@PathVariable String documentId) {
         DocumentResponse meta = documentService.getDocumentById(documentId);
         byte[] data = documentService.downloadDocument(documentId);
 
@@ -77,7 +77,7 @@ public class DocumentController {
     @ApiResponse(responseCode = "200", description = "Presigned URL returned")
     @ApiResponse(responseCode = "403", description = "Not owner and not HR")
     @ApiResponse(responseCode = "404", description = "Document not found")
-    public ResponseEntity<Map<String, String>> getPresignedUrl(@PathVariable Long documentId) {
+    public ResponseEntity<Map<String, String>> getPresignedUrl(@PathVariable String documentId) {
         return ResponseEntity.ok(Map.of("url", documentService.getPresignedUrl(documentId)));
     }
 
@@ -89,7 +89,7 @@ public class DocumentController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     @ApiResponse(responseCode = "404", description = "Document not found")
     public ResponseEntity<DocumentResponse> addHrComment(
-            @PathVariable Long documentId,
+            @PathVariable String documentId,
             @RequestBody @Valid HrCommentRequest req) {
         return ResponseEntity.ok(documentService.addHrComment(documentId, req.comment()));
     }
@@ -99,7 +99,7 @@ public class DocumentController {
     @ApiResponse(responseCode = "204", description = "Document deleted")
     @ApiResponse(responseCode = "403", description = "Not owner and not HR")
     @ApiResponse(responseCode = "404", description = "Document not found")
-    public ResponseEntity<Void> deleteDocument(@PathVariable Long documentId) {
+    public ResponseEntity<Void> deleteDocument(@PathVariable String documentId) {
         documentService.deleteDocument(documentId);
         return ResponseEntity.noContent().build();
     }

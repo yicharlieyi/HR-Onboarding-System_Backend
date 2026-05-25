@@ -2,14 +2,20 @@ package bf.backend.employee_service.mapper;
 
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.response.*;
-import bf.backend.employee_service.entity.Employee;
+import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.util.SsnUtils;
+
+import java.util.List;
 
 public final class EmployeeMapper {
 
     private EmployeeMapper() {}
 
-    public static EmployeeProfileResponse toProfileResponse(Employee e) {
+    public static EmployeeProfileResponse toProfileResponse(
+            Employee e,
+            List<VisaStatus> visaStatuses,
+            List<PersonalDocument> documents,
+            List<OnboardingApplication> applications) {
         return new EmployeeProfileResponse(
                 e.getId(),
                 e.getUserId(),
@@ -33,13 +39,17 @@ public final class EmployeeMapper {
                 e.getCreatedAt(),
                 e.getAddresses().stream().map(AddressMapper::toResponse).toList(),
                 e.getContacts().stream().map(ContactMapper::toResponse).toList(),
-                e.getVisaStatuses().stream().map(VisaStatusMapper::toResponse).toList(),
-                e.getPersonalDocuments().stream().map(DocumentMapper::toResponse).toList(),
-                e.getOnboardingApplications().stream().map(OnboardingMapper::toResponse).toList()
+                visaStatuses.stream().map(VisaStatusMapper::toResponse).toList(),
+                documents.stream().map(DocumentMapper::toResponse).toList(),
+                applications.stream().map(OnboardingMapper::toResponse).toList()
         );
     }
 
-    public static EmployeeFullProfileResponse toFullProfileResponse(Employee e) {
+    public static EmployeeFullProfileResponse toFullProfileResponse(
+            Employee e,
+            List<VisaStatus> visaStatuses,
+            List<PersonalDocument> documents,
+            List<OnboardingApplication> applications) {
         return new EmployeeFullProfileResponse(
                 e.getId(),
                 e.getUserId(),
@@ -63,27 +73,26 @@ public final class EmployeeMapper {
                 e.getCreatedAt(),
                 e.getAddresses().stream().map(AddressMapper::toResponse).toList(),
                 e.getContacts().stream().map(ContactMapper::toResponse).toList(),
-                e.getVisaStatuses().stream().map(VisaStatusMapper::toResponse).toList(),
-                e.getPersonalDocuments().stream().map(DocumentMapper::toResponse).toList(),
-                e.getOnboardingApplications().stream().map(OnboardingMapper::toResponse).toList()
+                visaStatuses.stream().map(VisaStatusMapper::toResponse).toList(),
+                documents.stream().map(DocumentMapper::toResponse).toList(),
+                applications.stream().map(OnboardingMapper::toResponse).toList()
         );
     }
 
-    public static EmployeeSummaryResponse toSummary(Employee e) {
-        VisaStatusResponse activeVisa = e.getVisaStatuses().stream()
-                .filter(v -> Boolean.TRUE.equals(v.getActiveFlag()))
-                .findFirst()
-                .map(VisaStatusMapper::toResponse)
-                .orElse(null);
+    public static EmployeeSummaryResponse toSummary(Employee e, VisaStatus activeVisa) {
+        VisaStatusResponse activeVisaResponse = activeVisa != null
+                ? VisaStatusMapper.toResponse(activeVisa)
+                : null;
         return new EmployeeSummaryResponse(
                 e.getId(),
                 e.getUserId(),
                 e.getFirstName(),
                 e.getLastName(),
+                e.getPreferredName(),
                 e.getEmail(),
                 SsnUtils.maskSsn(e.getSsn()),
                 e.getEmploymentStartDate(),
-                activeVisa
+                activeVisaResponse
         );
     }
 

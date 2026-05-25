@@ -12,7 +12,7 @@ import java.util.List;
 @Builder
 public class ApplicationResponse {
     private Integer id;
-    private Integer employeeId;
+    private Long employeeId;
     private LocalDateTime createDate;
     private LocalDateTime lastModificationDate;
     private String status;

@@ -3,7 +3,6 @@ package bf.backend.employee_service.mapper;
 import bf.backend.employee_service.dto.request.AddressRequest;
 import bf.backend.employee_service.dto.response.AddressResponse;
 import bf.backend.employee_service.entity.Address;
-import bf.backend.employee_service.entity.Employee;
 
 public final class AddressMapper {
 
@@ -21,9 +20,8 @@ public final class AddressMapper {
         );
     }
 
-    public static Address toEntity(AddressRequest r, Employee employee) {
+    public static Address toEntity(AddressRequest r) {
         Address a = new Address();
-        a.setEmployee(employee);
         a.setType(r.type());
         a.setAddressLine1(r.addressLine1());
         a.setAddressLine2(r.addressLine2());

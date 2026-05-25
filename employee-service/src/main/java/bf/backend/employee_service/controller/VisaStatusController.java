@@ -89,7 +89,7 @@ public class VisaStatusController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     @ApiResponse(responseCode = "404", description = "Visa status not found")
     public ResponseEntity<VisaStatusResponse> reviewStemOptApplication(
-            @PathVariable Long visaStatusId,
+            @PathVariable String visaStatusId,
             @RequestBody @Valid ReviewApplicationRequest req) {
         return ResponseEntity.ok(visaStatusService.reviewStemOptApplication(visaStatusId, req));
     }

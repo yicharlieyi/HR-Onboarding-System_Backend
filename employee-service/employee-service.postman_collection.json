@@ -2,17 +2,18 @@
   "info": {
     "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "name": "Employee Service",
-    "description": "All endpoints for the employee-service microservice (port 8082).\n\nChange the `userId` and `userRole` collection variables to switch between EMPLOYEE and HR context. The pre-request script injects X-User-Id and X-User-Role automatically on every request.",
+    "description": "All endpoints for the employee-service microservice (port 8082).\n\nSet `jwtToken` to a token obtained from POST /auth/login on the auth-server.\nUse `hrJwtToken` / `employeeJwtToken` to store tokens for each role, then copy the one you need into `jwtToken` before running a request.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl",       "value": "http://localhost:8082" },
-    { "key": "userId",        "value": "1" },
-    { "key": "userRole",      "value": "EMPLOYEE" },
-    { "key": "employeeId",    "value": "1" },
-    { "key": "applicationId", "value": "1" },
-    { "key": "visaStatusId",  "value": "1" },
-    { "key": "documentId",    "value": "1" }
+    { "key": "baseUrl",          "value": "http://localhost:8082" },
+    { "key": "jwtToken",         "value": "<paste token here>",  "description": "Active JWT — set this before running any request" },
+    { "key": "hrJwtToken",       "value": "",                     "description": "Store your HR-role token here" },
+    { "key": "employeeJwtToken", "value": "",                     "description": "Store your EMPLOYEE-role token here" },
+    { "key": "employeeId",       "value": "",                     "description": "MongoDB ObjectId of the target employee (String)" },
+    { "key": "applicationId",    "value": "",                     "description": "MongoDB ObjectId of the onboarding application" },
+    { "key": "visaStatusId",     "value": "",                     "description": "MongoDB ObjectId of the visa status" },
+    { "key": "documentId",       "value": "",                     "description": "MongoDB ObjectId of the personal document" }
   ],
   "event": [
     {
@@ -20,8 +21,10 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.request.headers.add({ key: 'X-User-Id',   value: pm.collectionVariables.get('userId') });",
-          "pm.request.headers.add({ key: 'X-User-Role', value: pm.collectionVariables.get('userRole') });"
+          "const token = pm.collectionVariables.get('jwtToken');",
+          "if (token) {",
+          "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
+          "}"
         ]
       }
     }
@@ -139,6 +142,19 @@
     {
       "name": "Onboarding",
       "item": [
+        {
+          "name": "Get onboarding profile by employee ID (HR only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/employee/onboarding/hr/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employee", "onboarding", "hr", "{{employeeId}}"]
+            },
+            "description": "Returns the full employee profile (all onboarding-submitted data) for HR review."
+          }
+        },
         {
           "name": "Get my application",
           "request": {

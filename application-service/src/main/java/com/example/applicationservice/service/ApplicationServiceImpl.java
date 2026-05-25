@@ -57,8 +57,16 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    public List<ApplicationResponse> getApplicationsByEmployeeId(Integer employeeId) {
+    public List<ApplicationResponse> getApplicationsByEmployeeId(Long employeeId) {
         return applicationRepository.findByEmployeeId(employeeId)
+                .stream()
+                .map(this::toApplicationResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ApplicationResponse> getApplicationsByEmployeeIdAndType(Long employeeId, String applicationType) {
+        return applicationRepository.findAllByEmployeeIdAndApplicationType(employeeId, applicationType)
                 .stream()
                 .map(this::toApplicationResponse)
                 .collect(Collectors.toList());
@@ -132,6 +140,47 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         application.setCurrentStep(request.getCurrentStep());
         application.setComment(request.getComment());
+        application.setLastModificationDate(LocalDateTime.now());
+
+        return toApplicationResponse(applicationRepository.save(application));
+    }
+
+    @Override
+    @Transactional
+    public ApplicationResponse advanceOptStemWorkflowByUserId(Long userId, AdvanceWorkflowRequest request) {
+        ApplicationWorkFlow application = applicationRepository
+                .findByEmployeeIdAndApplicationType(userId, "OPT_STEM")
+                .orElseThrow(() -> new ApplicationNotFoundException(
+                        "Open OPT_STEM application not found for userId: " + userId));
+
+        if (!application.getStatus().equals("Open")) {
+            throw new InvalidApplicationStatusException(
+                    "Application status is " + application.getStatus() + ", only Open applications can be advanced");
+        }
+
+        application.setCurrentStep(request.getCurrentStep());
+        application.setComment(request.getComment());
+        application.setLastModificationDate(LocalDateTime.now());
+
+        return toApplicationResponse(applicationRepository.save(application));
+    }
+
+    @Override
+    @Transactional
+    public ApplicationResponse reviewOptStemWorkflowByUserId(Long userId, String status, String comment) {
+        ApplicationWorkFlow application = applicationRepository
+                .findByEmployeeIdAndApplicationType(userId, "OPT_STEM")
+                .orElseThrow(() -> new ApplicationNotFoundException(
+                        "OPT_STEM application not found for userId: " + userId));
+
+        if (!"Completed".equals(status) && !"Rejected".equals(status)) {
+            throw new InvalidApplicationStatusException(
+                    "Status must be Completed or Rejected, but got: " + status);
+        }
+
+        application.setStatus(status);
+        application.setCurrentStep(status);
+        application.setComment(comment);
         application.setLastModificationDate(LocalDateTime.now());
 
         return toApplicationResponse(applicationRepository.save(application));

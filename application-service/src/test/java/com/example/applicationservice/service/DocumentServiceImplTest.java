@@ -135,6 +135,24 @@ class DocumentServiceImplTest {
     }
 
     @Test
+    void getDocumentsByEmployeeIdAndApplicationType_returnsMatchingDocuments() {
+        ApplicationWorkFlow application = application(10);
+        application.setEmployeeId(4L);
+        application.setApplicationType("OPT_STEM");
+        DigitalDocument document = document(20, application, "I20", 1);
+
+        when(documentRepository.findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(4L, "OPT_STEM"))
+                .thenReturn(List.of(document));
+
+        List<DocumentResponse> response = documentService
+                .getDocumentsByEmployeeIdAndApplicationType(4L, "OPT_STEM");
+
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getApplicationId()).isEqualTo(10);
+        assertThat(response.get(0).getType()).isEqualTo("I20");
+    }
+
+    @Test
     void checkRequiredDocuments_passesWhenRequiredDocumentsExist() {
         ApplicationWorkFlow application = application(10);
         DigitalDocument document = document(20, application, "WORK_AUTHORIZATION", 1);
@@ -160,7 +178,7 @@ class DocumentServiceImplTest {
     private ApplicationWorkFlow application(Integer id) {
         return ApplicationWorkFlow.builder()
                 .id(id)
-                .employeeId(1)
+                .employeeId(1L)
                 .status("Open")
                 .applicationType("ONBOARDING")
                 .createDate(LocalDateTime.now())

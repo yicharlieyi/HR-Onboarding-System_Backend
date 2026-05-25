@@ -21,9 +21,9 @@ public interface VisaStatusService {
 
     StemOptProgressResponse getMyStemOptProgress();
 
-    StemOptProgressResponse getStemOptProgress(Long employeeId);
+    StemOptProgressResponse getStemOptProgress(String employeeId);
 
     List<VisaSummaryResponse> listAllVisaStatuses();
 
-    VisaStatusResponse reviewStemOptApplication(Long visaStatusId, ReviewApplicationRequest req);
+    VisaStatusResponse reviewStemOptApplication(String visaStatusId, ReviewApplicationRequest req);
 }

@@ -2,7 +2,9 @@ package bf.backend.employee_service.controller;
 
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.EmployeeProfileResponse;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
+import bf.backend.employee_service.service.EmployeeProfileService;
 import bf.backend.employee_service.service.OnboardingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -24,6 +26,18 @@ import java.util.List;
 public class OnboardingController {
 
     private final OnboardingService onboardingService;
+    private final EmployeeProfileService employeeProfileService;
+
+    @GetMapping("/hr/{employeeId}")
+    @PreAuthorize("hasRole('HR')")
+    @Operation(summary = "Get full onboarding profile for an employee — HR only")
+    @ApiResponse(responseCode = "200", description = "Employee onboarding profile returned")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> getApplicationByEmployeeId(
+            @PathVariable String employeeId) {
+        return ResponseEntity.ok(employeeProfileService.getProfileById(employeeId));
+    }
 
     @GetMapping("/me")
     @Operation(summary = "Get the current user's onboarding application")
@@ -67,7 +81,7 @@ public class OnboardingController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     @ApiResponse(responseCode = "404", description = "Application not found")
     public ResponseEntity<OnboardingApplicationResponse> reviewApplication(
-            @PathVariable Long applicationId,
+            @PathVariable String applicationId,
             @RequestBody @Valid ReviewApplicationRequest req) {
         return ResponseEntity.ok(onboardingService.reviewApplication(applicationId, req));
     }

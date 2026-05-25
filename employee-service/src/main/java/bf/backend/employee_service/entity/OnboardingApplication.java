@@ -1,17 +1,18 @@
 package bf.backend.employee_service.entity;
 
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "onboarding_application")
+@Document(collection = "onboarding_applications")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,35 +20,21 @@ import java.time.LocalDateTime;
 public class OnboardingApplication {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id", nullable = false)
-    private Employee employee;
+    @Indexed
+    private String employeeId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
     private ApplicationStatus status = ApplicationStatus.NOT_STARTED;
-
-    @Column(name = "hr_feedback", columnDefinition = "TEXT")
     private String hrFeedback;
-
-    @Column(name = "submitted_at")
     private LocalDateTime submittedAt;
-
-    @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
-
-    @Column(name = "reviewed_by")
     private Long reviewedBy;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @CreatedDate
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
+    @LastModifiedDate
     private LocalDateTime updatedAt;
 
     @Override
@@ -65,6 +52,7 @@ public class OnboardingApplication {
     @Override
     public String toString() {
         return "OnboardingApplication{id=" + id
+                + ", employeeId=" + employeeId
                 + ", status=" + status
                 + ", submittedAt=" + submittedAt
                 + ", reviewedAt=" + reviewedAt

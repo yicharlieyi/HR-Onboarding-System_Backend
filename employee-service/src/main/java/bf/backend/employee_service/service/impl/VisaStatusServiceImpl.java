@@ -21,7 +21,6 @@ import bf.backend.employee_service.service.VisaStatusService;
 import bf.backend.employee_service.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
@@ -34,7 +33,6 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class VisaStatusServiceImpl implements VisaStatusService {
 
     private static final String STEM_OPT_TYPE = "VISA_STEM_OPT";
@@ -71,7 +69,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
     }
 
     @Override
-    public StemOptProgressResponse getStemOptProgress(Long employeeId) {
+    public StemOptProgressResponse getStemOptProgress(String employeeId) {
         if (!employeeRepository.existsById(employeeId)) {
             throw new ResourceNotFoundException("Employee not found: " + employeeId);
         }
@@ -101,7 +99,6 @@ public class VisaStatusServiceImpl implements VisaStatusService {
     // ── employee commands ─────────────────────────────────────────────────────
 
     @Override
-    @Transactional
     public VisaStatusResponse uploadStemOptDocument(StemOptStep step, MultipartFile file,
                                                     LocalDate eadStartDate, LocalDate eadEndDate) {
         Employee employee = findEmployeeByCurrentUser();
@@ -121,7 +118,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
                 file, "visa/stem-opt/" + employee.getId());
 
         PersonalDocument doc = new PersonalDocument();
-        doc.setEmployee(employee);
+        doc.setEmployeeId(employee.getId());
         doc.setDocumentType(DocumentType.valueOf(step.name()));
         doc.setS3Key(s3Key);
         doc.setTitle(step.name() + " document");
@@ -133,11 +130,10 @@ public class VisaStatusServiceImpl implements VisaStatusService {
             activeVisa.setEndDate(eadEndDate);
         }
 
-        // I-983 stays internal; only government documents trigger the workflow service
         String workflowEventType = toVisaWorkflowEventType(step);
         if (workflowEventType != null) {
             employeeEventPublisher.publishVisaWorkflowEvent(new VisaWorkflowEvent(
-                    employee.getId(),
+                    employee.getUserId(),
                     workflowEventType,
                     s3Key,
                     System.currentTimeMillis(),
@@ -147,7 +143,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
 
         String nextStepName = step.next() != null ? step.next().name() : "AWAITING_HR_REVIEW";
         employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
-                employee.getId(),
+                employee.getUserId(),
                 employee.getEmail(),
                 "STEM_OPT_STEP_NEXT",
                 "OPT STEM: " + step.name() + " received — next: " + nextStepName,
@@ -168,7 +164,10 @@ public class VisaStatusServiceImpl implements VisaStatusService {
     public List<VisaSummaryResponse> listAllVisaStatuses() {
         return visaStatusRepository.findAllByActiveFlagTrue().stream()
                 .map(vs -> {
-                    Employee emp = vs.getEmployee();
+                    Employee emp = employeeRepository.findById(vs.getEmployeeId())
+                            .orElse(null);
+                    if (emp == null) return null;
+
                     boolean isStemOpt = vs.getVisaType() == VisaType.F1_OPT_STEM;
 
                     StemOptStep currentStep = null;
@@ -198,14 +197,14 @@ public class VisaStatusServiceImpl implements VisaStatusService {
                             currentStep
                     );
                 })
+                .filter(Objects::nonNull)
                 .toList();
     }
 
     // ── HR commands ───────────────────────────────────────────────────────────
 
     @Override
-    @Transactional
-    public VisaStatusResponse reviewStemOptApplication(Long visaStatusId, ReviewApplicationRequest req) {
+    public VisaStatusResponse reviewStemOptApplication(String visaStatusId, ReviewApplicationRequest req) {
         VisaStatus visa = visaStatusRepository.findById(visaStatusId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Visa status not found: " + visaStatusId));
@@ -219,31 +218,35 @@ public class VisaStatusServiceImpl implements VisaStatusService {
         }
 
         VisaStatus saved = visaStatusRepository.save(visa);
-        Employee emp = visa.getEmployee();
-        boolean approved = req.status() == ApplicationStatus.APPROVED;
-        String feedback = Objects.requireNonNullElse(req.hrFeedback(), "");
 
-        employeeEventPublisher.publishVisaWorkflowEvent(new VisaWorkflowEvent(
-                emp.getId(),
-                approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
-                null,
-                System.currentTimeMillis(),
-                Map.of("visaStatusId", visaStatusId, "hrFeedback", feedback)
-        ));
+        Employee emp = employeeRepository.findById(visa.getEmployeeId())
+                .orElse(null);
+        if (emp != null) {
+            boolean approved = req.status() == ApplicationStatus.APPROVED;
+            String feedback = Objects.requireNonNullElse(req.hrFeedback(), "");
 
-        employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
-                emp.getId(),
-                emp.getEmail(),
-                approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
-                approved
-                        ? "Your OPT STEM application has been approved"
-                        : "Your OPT STEM application has been rejected",
-                Map.of(
-                        "employeeName", emp.getFirstName() + " " + emp.getLastName(),
-                        "hrFeedback", feedback
-                ),
-                System.currentTimeMillis()
-        ));
+            employeeEventPublisher.publishVisaWorkflowEvent(new VisaWorkflowEvent(
+                    emp.getUserId(),
+                    approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
+                    null,
+                    System.currentTimeMillis(),
+                    Map.of("visaStatusId", visaStatusId, "hrFeedback", feedback)
+            ));
+
+            employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
+                    emp.getUserId(),
+                    emp.getEmail(),
+                    approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
+                    approved
+                            ? "Your OPT STEM application has been approved"
+                            : "Your OPT STEM application has been rejected",
+                    Map.of(
+                            "employeeName", emp.getFirstName() + " " + emp.getLastName(),
+                            "hrFeedback", feedback
+                    ),
+                    System.currentTimeMillis()
+            ));
+        }
 
         return VisaStatusMapper.toResponse(saved);
     }
@@ -257,7 +260,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
                         "No employee profile found for current user."));
     }
 
-    private void validateStepOrder(StemOptStep step, Long employeeId) {
+    private void validateStepOrder(StemOptStep step, String employeeId) {
         int idx = step.ordinal();
         if (idx == 0) return;
 
@@ -286,7 +289,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
             case I_20 -> "I20_UPLOADED";
             case OPT_RECEIPT -> "OPT_RECEIPT_UPLOADED";
             case OPT_EAD -> "OPT_EAD_UPLOADED";
-            default -> null; // I_983 is an internal employer form, not forwarded to workflow service
+            default -> null;
         };
     }
 }

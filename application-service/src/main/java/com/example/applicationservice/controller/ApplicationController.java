@@ -60,16 +60,32 @@ public class ApplicationController {
     // Employee: get all applications by employeeId
     @Operation(
             summary = "Get applications for an employee",
-            description = "Returns all application workflows associated with the given employeeId."
+            description = "Returns all application workflows associated with the given Auth userId stored in employeeId."
     )
     @PreAuthorize("hasRole('EMPLOYEE')")
     @GetMapping("/employee/{employeeId}")
-    public ResponseEntity<DataResponse> getApplicationsByEmployeeId(@PathVariable Integer employeeId) {
+    public ResponseEntity<DataResponse> getApplicationsByEmployeeId(@PathVariable Long employeeId) {
         List<ApplicationResponse> response = applicationService.getApplicationsByEmployeeId(employeeId);
         return ResponseEntity.ok(DataResponse.builder()
                 .message("Applications retrieved successfully")
                 .data(response)
                 .build());
+    }
+
+    @Operation(
+            summary = "Get application workflows by employee and application type",
+            description = "Returns workflow records filtered by Auth userId stored in employeeId and application type, such as ONBOARDING or OPT_STEM."
+    )
+    @PreAuthorize("hasAnyRole('', 'HR')")
+    @GetMapping("/employee/{employeeId}/application-type/{applicationType}")
+    public ResponseEntity<DataResponse> getApplicationsByEmployeeIdAndType(@PathVariable Long employeeId,
+                    @PathVariable String applicationType) {
+            List<ApplicationResponse> response = applicationService.getApplicationsByEmployeeIdAndType(employeeId,
+                            applicationType);
+            return ResponseEntity.ok(DataResponse.builder()
+                            .message("Applications retrieved successfully")
+                            .data(response)
+                            .build());
     }
 
     // HR: get all applications
@@ -133,10 +149,10 @@ public class ApplicationController {
                 .build());
     }
 
-    // EmployeeService: advance workflow step through Feign
+    // Manual fallback: EmployeeService now advances workflow through Kafka
     @Operation(
             summary = "Advance workflow step",
-            description = "Called by EmployeeService through Feign when onboarding or OPT/STEM progresses. Updates currentStep, comment, and lastModificationDate while status remains Open."
+            description = "Manual fallback/test endpoint. The production EmployeeService integration now uses Kafka topic visa-workflow-events instead of Feign. Updates currentStep, comment, and lastModificationDate while status remains Open."
     )
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @PatchMapping("/{id}/advance")

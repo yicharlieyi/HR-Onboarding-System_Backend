@@ -20,6 +20,6 @@ public class KafkaEventProducer {
     }
 
     public void sendVisaWorkflowEvent(VisaWorkflowEvent event) {
-        kafkaTemplate.send(VISA_TOPIC, String.valueOf(event.employeeId()), event);
+        kafkaTemplate.send(VISA_TOPIC, String.valueOf(event.userId()), event);
     }
 }

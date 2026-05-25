@@ -15,7 +15,10 @@ public interface ApplicationService {
     ApplicationResponse getApplicationById(Integer id);
 
     // Employee: get all applications submitted by a specific employee
-    List<ApplicationResponse> getApplicationsByEmployeeId(Integer employeeId);
+    List<ApplicationResponse> getApplicationsByEmployeeId(Long employeeId);
+
+    // HR: get applications by Auth userId and application type
+    List<ApplicationResponse> getApplicationsByEmployeeIdAndType(Long employeeId, String applicationType);
 
     // HR: get all applications in the system
     List<ApplicationResponse> getAllApplications();
@@ -31,4 +34,10 @@ public interface ApplicationService {
 
     // EmployeeService: advance workflow step when onboarding or OPT/STEM progresses
     ApplicationResponse advanceWorkflow(Integer id, AdvanceWorkflowRequest request);
+
+    // Kafka integration: update the open OPT_STEM workflow by Auth userId
+    ApplicationResponse advanceOptStemWorkflowByUserId(Long userId, AdvanceWorkflowRequest request);
+
+    // Kafka integration: complete or reject the open OPT_STEM workflow by Auth userId
+    ApplicationResponse reviewOptStemWorkflowByUserId(Long userId, String status, String comment);
 }

@@ -36,7 +36,7 @@ public class EmployeeProfileController {
     @ApiResponse(responseCode = "200", description = "Profile returned")
     @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
     @ApiResponse(responseCode = "404", description = "Employee not found")
-    public ResponseEntity<EmployeeProfileResponse> getProfileById(@PathVariable Long id) {
+    public ResponseEntity<EmployeeProfileResponse> getProfileById(@PathVariable String id) {
         return ResponseEntity.ok(employeeProfileService.getProfileById(id));
     }
 
@@ -46,7 +46,7 @@ public class EmployeeProfileController {
     @ApiResponse(responseCode = "200", description = "Full profile returned")
     @ApiResponse(responseCode = "403", description = "HR role required")
     @ApiResponse(responseCode = "404", description = "Employee not found")
-    public ResponseEntity<EmployeeFullProfileResponse> getFullProfileById(@PathVariable Long id) {
+    public ResponseEntity<EmployeeFullProfileResponse> getFullProfileById(@PathVariable String id) {
         return ResponseEntity.ok(employeeProfileService.getFullProfileById(id));
     }
 
@@ -57,7 +57,7 @@ public class EmployeeProfileController {
     @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
     @ApiResponse(responseCode = "404", description = "Employee not found")
     public ResponseEntity<EmployeeProfileResponse> updateName(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestBody @Valid UpdateNameRequest req) {
         return ResponseEntity.ok(employeeProfileService.updateName(id, req));
     }
@@ -69,7 +69,7 @@ public class EmployeeProfileController {
     @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
     @ApiResponse(responseCode = "404", description = "Employee not found")
     public ResponseEntity<EmployeeProfileResponse> updateAddress(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestBody @Valid UpdateAddressRequest req) {
         return ResponseEntity.ok(employeeProfileService.updateAddress(id, req));
     }
@@ -81,7 +81,7 @@ public class EmployeeProfileController {
     @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
     @ApiResponse(responseCode = "404", description = "Employee not found")
     public ResponseEntity<EmployeeProfileResponse> updateContact(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestBody @Valid UpdateContactRequest req) {
         return ResponseEntity.ok(employeeProfileService.updateContact(id, req));
     }
@@ -92,7 +92,7 @@ public class EmployeeProfileController {
     @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
     @ApiResponse(responseCode = "404", description = "Employee not found")
     public ResponseEntity<EmployeeProfileResponse> updateEmployment(
-            @PathVariable Long id,
+            @PathVariable String id,
             @RequestBody @Valid UpdateEmploymentRequest req) {
         return ResponseEntity.ok(employeeProfileService.updateEmployment(id, req));
     }

@@ -1,17 +1,18 @@
 package bf.backend.employee_service.entity;
 
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "personal_document")
+@Document(collection = "personal_documents")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,35 +20,21 @@ import java.time.LocalDateTime;
 public class PersonalDocument {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id", nullable = false)
-    private Employee employee;
+    @Indexed
+    private String employeeId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "document_type", nullable = false, length = 50)
     private DocumentType documentType;
-
-    @Column(name = "s3_key", nullable = false, length = 500)
     private String s3Key;
-
-    @Column(name = "title", length = 200)
     private String title;
-
-    @Column(name = "comment", columnDefinition = "TEXT")
     private String comment;
-
-    @Column(name = "application_type", length = 50)
     private String applicationType;
 
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @CreatedDate
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
-    @Column(name = "last_modification_date", nullable = false)
+    @LastModifiedDate
     private LocalDateTime lastModificationDate;
 
     @Override
@@ -65,6 +52,7 @@ public class PersonalDocument {
     @Override
     public String toString() {
         return "PersonalDocument{id=" + id
+                + ", employeeId=" + employeeId
                 + ", documentType=" + documentType
                 + ", s3Key='" + s3Key + '\''
                 + ", title='" + title + '\''
