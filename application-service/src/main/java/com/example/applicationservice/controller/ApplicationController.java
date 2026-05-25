@@ -72,6 +72,22 @@ public class ApplicationController {
                 .build());
     }
 
+    @Operation(
+            summary = "Get application workflows by employee and application type",
+            description = "Returns workflow records filtered by Auth userId stored in employeeId and application type, such as ONBOARDING or OPT_STEM."
+    )
+    @PreAuthorize("hasAnyRole('', 'HR')")
+    @GetMapping("/employee/{employeeId}/application-type/{applicationType}")
+    public ResponseEntity<DataResponse> getApplicationsByEmployeeIdAndType(@PathVariable Long employeeId,
+                    @PathVariable String applicationType) {
+            List<ApplicationResponse> response = applicationService.getApplicationsByEmployeeIdAndType(employeeId,
+                            applicationType);
+            return ResponseEntity.ok(DataResponse.builder()
+                            .message("Applications retrieved successfully")
+                            .data(response)
+                            .build());
+    }
+
     // HR: get all applications
     @Operation(
             summary = "Get all application workflows",

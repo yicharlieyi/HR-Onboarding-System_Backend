@@ -65,6 +65,14 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
+    public List<ApplicationResponse> getApplicationsByEmployeeIdAndType(Long employeeId, String applicationType) {
+        return applicationRepository.findAllByEmployeeIdAndApplicationType(employeeId, applicationType)
+                .stream()
+                .map(this::toApplicationResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<ApplicationResponse> getAllApplications() {
         return applicationRepository.findAll()
                 .stream()
