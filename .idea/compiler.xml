@@ -7,8 +7,6 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="api-gateway" />
-        <module name="discovery" />
       </profile>
       <profile name="Annotation profile for auth-server" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -22,7 +20,6 @@
         <module name="auth-server" />
         <module name="employee-service" />
         <module name="housing-service" />
-        <module name="email-service" />
       </profile>
     </annotationProcessing>
   </component>
