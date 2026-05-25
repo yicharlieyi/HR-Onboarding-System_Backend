@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
 
   zookeeper:
@@ -29,6 +27,22 @@ services:
     networks:
       - default
     restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: bf-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: employee_db
+    networks:
+      - default
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
 
 networks:
   default:
