@@ -14,9 +14,17 @@ public interface EmployeeProfileService {
 
     EmployeeProfileResponse updateName(String employeeId, UpdateNameRequest req);
 
+    EmployeeProfileResponse updatePersonal(String employeeId, UpdatePersonalRequest req);
+
     EmployeeProfileResponse updateAddress(String employeeId, UpdateAddressRequest req);
 
     EmployeeProfileResponse updateContact(String employeeId, UpdateContactRequest req);
+
+    EmployeeProfileResponse addContact(String employeeId, ContactRequest req);
+
+    EmployeeProfileResponse updateContactById(String employeeId, String contactId, ContactRequest req);
+
+    EmployeeProfileResponse deleteContactById(String employeeId, String contactId);
 
     EmployeeProfileResponse updateEmployment(String employeeId, UpdateEmploymentRequest req);
 }
