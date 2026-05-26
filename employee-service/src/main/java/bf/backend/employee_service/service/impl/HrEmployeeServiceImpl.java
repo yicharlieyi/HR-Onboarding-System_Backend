@@ -56,6 +56,18 @@ public class HrEmployeeServiceImpl implements HrEmployeeService {
     }
 
     @Override
+    public List<EmployeeSummaryResponse> getResidentsByHouseId(Long houseId) {
+        return employeeRepository.findByHouseId(houseId)
+                .stream()
+                .map(e -> {
+                    VisaStatus activeVisa = visaStatusRepository
+                            .findByEmployeeIdAndActiveFlagTrue(e.getId()).orElse(null);
+                    return EmployeeMapper.toSummary(e, activeVisa);
+                })
+                .toList();
+    }
+
+    @Override
     public List<ApplicationTrackingItem> getApplicationTrackingItems() {
         List<ApplicationTrackingItem> items = new ArrayList<>();
 
