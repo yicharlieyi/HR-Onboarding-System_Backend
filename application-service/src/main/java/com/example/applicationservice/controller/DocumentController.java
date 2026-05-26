@@ -86,12 +86,12 @@ public class DocumentController {
                 .build());
     }
 
-    // Employee + HR: get documents by employee auth userId and application type
+    // HR: get documents by employee auth userId and application type
     @Operation(
             summary = "Get documents by employee and application type",
             description = "Returns document metadata for workflows belonging to one employee auth userId and application type, such as ONBOARDING or OPT_STEM."
     )
-    @PreAuthorize("hasAnyRole( 'HR')")
+    @PreAuthorize("hasRole('HR')")
     @GetMapping("/employee/{employeeId}/application-type/{applicationType}")
     public ResponseEntity<DataResponse> getDocumentsByEmployeeIdAndApplicationType(@PathVariable Long employeeId,
                                                                                    @PathVariable String applicationType) {
