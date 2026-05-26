@@ -29,7 +29,5 @@ public class FacilityReportWithDetailsResponse {
 
     private LocalDateTime lastModificationDate;
 
-    private String createdByName;
-
     private List<FacilityReportDetailResponse> comments;
 }

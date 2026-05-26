@@ -1,7 +1,5 @@
 package com.beaconfire.housingservice.service;
 
-import com.beaconfire.housingservice.client.EmployeeServiceClient;
-import com.beaconfire.housingservice.dto.EmployeeProfileDTO;
 import com.beaconfire.housingservice.dto.FacilityReportDetailResponse;
 import com.beaconfire.housingservice.dto.FacilityReportRequest;
 import com.beaconfire.housingservice.dto.FacilityReportResponse;
@@ -24,16 +22,13 @@ public class FacilityReportService {
     private final FacilityReportRepository facilityReportRepository;
     private final FacilityRepository facilityRepository;
     private final FacilityReportDetailRepository detailRepository;
-    private final EmployeeServiceClient employeeServiceClient;
 
     public FacilityReportService(FacilityReportRepository facilityReportRepository,
-            FacilityRepository facilityRepository,
-            FacilityReportDetailRepository detailRepository,
-            EmployeeServiceClient employeeServiceClient) {
+                                 FacilityRepository facilityRepository,
+                                 FacilityReportDetailRepository detailRepository) {
         this.facilityReportRepository = facilityReportRepository;
         this.facilityRepository = facilityRepository;
         this.detailRepository = detailRepository;
-        this.employeeServiceClient = employeeServiceClient;
     }
 
     public FacilityReportResponse createFacilityReport(FacilityReportRequest request) {
@@ -74,8 +69,6 @@ public class FacilityReportService {
                 .map(this::mapToDetailResponse)
                 .toList();
 
-        String createdByName = getEmployeeName(report.getEmployeeId());
-
         return FacilityReportWithDetailsResponse.builder()
                 .id(report.getId())
                 .facilityId(report.getFacility().getId())
@@ -85,7 +78,6 @@ public class FacilityReportService {
                 .status(report.getStatus())
                 .createDate(report.getCreateDate())
                 .lastModificationDate(report.getLastModificationDate())
-                .createdByName(createdByName)
                 .comments(comments)
                 .build();
     }
@@ -149,8 +141,6 @@ public class FacilityReportService {
     }
 
     private FacilityReportResponse mapToFacilityReportResponse(FacilityReport report) {
-        String createdByName = getEmployeeName(report.getEmployeeId());
-
         return FacilityReportResponse.builder()
                 .id(report.getId())
                 .facilityId(report.getFacility().getId())
@@ -160,7 +150,6 @@ public class FacilityReportService {
                 .status(report.getStatus())
                 .createDate(report.getCreateDate())
                 .lastModificationDate(report.getLastModificationDate())
-                .createdByName(createdByName)
                 .build();
     }
 
@@ -175,8 +164,6 @@ public class FacilityReportService {
     }
 
     private FacilityReportDetailResponse mapToDetailResponse(FacilityReportDetail detail) {
-        String commenterName = getEmployeeName(detail.getEmployeeId());
-
         return FacilityReportDetailResponse.builder()
                 .id(detail.getId())
                 .facilityReportId(detail.getFacilityReport().getId())
@@ -184,20 +171,6 @@ public class FacilityReportService {
                 .comment(detail.getComment())
                 .createDate(detail.getCreateDate())
                 .lastModificationDate(detail.getLastModificationDate())
-                .commenterName(commenterName)
                 .build();
-    }
-
-    private String getEmployeeName(Long employeeId) {
-        try {
-            EmployeeProfileDTO employee = employeeServiceClient.getEmployeeProfile(employeeId);
-            // use preferredName if exists, otherwise use firstName + lastName
-            if (employee.getPreferredName() != null && !employee.getPreferredName().isBlank()) {
-                return employee.getPreferredName();
-            }
-            return employee.getFirstName() + " " + employee.getLastName();
-        } catch (Exception e) {
-            return "Employee #" + employeeId;
-        }
     }
 }

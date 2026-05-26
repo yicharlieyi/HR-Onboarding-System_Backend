@@ -27,6 +27,4 @@ public class FacilityReportResponse {
     private LocalDateTime createDate;
 
     private LocalDateTime lastModificationDate;
-
-    private String createdByName;
 }
