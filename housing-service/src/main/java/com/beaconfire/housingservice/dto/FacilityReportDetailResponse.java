@@ -22,4 +22,6 @@ public class FacilityReportDetailResponse {
     private LocalDateTime createDate;
 
     private LocalDateTime lastModificationDate;
+
+    private String commenterName;
 }
