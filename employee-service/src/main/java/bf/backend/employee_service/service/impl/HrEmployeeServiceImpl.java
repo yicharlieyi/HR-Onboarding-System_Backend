@@ -1,9 +1,14 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.client.HousingServiceClient;
 import bf.backend.employee_service.dto.response.ApplicationTrackingItem;
 import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
+import bf.backend.employee_service.dto.response.HouseInfo;
+import bf.backend.employee_service.dto.response.HouseOccupancyResponse;
 import bf.backend.employee_service.dto.response.PageResponse;
 import bf.backend.employee_service.entity.*;
+import bf.backend.employee_service.exception.ResourceNotFoundException;
+import bf.backend.employee_service.exception.ValidationException;
 import bf.backend.employee_service.mapper.EmployeeMapper;
 import bf.backend.employee_service.repository.EmployeeRepository;
 import bf.backend.employee_service.repository.OnboardingApplicationRepository;
@@ -19,6 +24,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +38,7 @@ public class HrEmployeeServiceImpl implements HrEmployeeService {
     private final OnboardingApplicationRepository onboardingApplicationRepository;
     private final VisaStatusRepository visaStatusRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
+    private final HousingServiceClient housingServiceClient;
 
     @Override
     public PageResponse<EmployeeSummaryResponse> listEmployees(int page) {
@@ -104,5 +112,66 @@ public class HrEmployeeServiceImpl implements HrEmployeeService {
                 });
 
         return items;
+    }
+
+    @Override
+    public EmployeeSummaryResponse assignHouse(String employeeId, Long houseId) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + employeeId));
+
+        HouseInfo house = housingServiceClient.getHouseById(houseId);
+
+        long currentOccupants = employeeRepository.findByHouseId(houseId).stream()
+                .filter(e -> !e.getId().equals(employeeId))
+                .count();
+
+        if (currentOccupants >= house.maxOccupant()) {
+            throw new ValidationException(
+                    "House " + houseId + " is at full capacity ("
+                            + house.maxOccupant() + "/" + house.maxOccupant() + ")");
+        }
+
+        employee.setHouseId(houseId);
+        Employee saved = employeeRepository.save(employee);
+        VisaStatus activeVisa = visaStatusRepository
+                .findByEmployeeIdAndActiveFlagTrue(saved.getId()).orElse(null);
+        return EmployeeMapper.toSummary(saved, activeVisa);
+    }
+
+    @Override
+    public EmployeeSummaryResponse removeHouse(String employeeId) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found: " + employeeId));
+
+        employee.setHouseId(null);
+        Employee saved = employeeRepository.save(employee);
+        VisaStatus activeVisa = visaStatusRepository
+                .findByEmployeeIdAndActiveFlagTrue(saved.getId()).orElse(null);
+        return EmployeeMapper.toSummary(saved, activeVisa);
+    }
+
+    @Override
+    public List<HouseOccupancyResponse> getAvailableHouses() {
+        List<HouseInfo> allHouses = housingServiceClient.getAllHouses();
+
+        Map<Long, Long> occupancyByHouseId = employeeRepository.findByHouseIdIsNotNull()
+                .stream()
+                .collect(Collectors.groupingBy(Employee::getHouseId, Collectors.counting()));
+
+        return allHouses.stream()
+                .map(house -> {
+                    int current = occupancyByHouseId.getOrDefault(house.id(), 0L).intValue();
+                    return new HouseOccupancyResponse(
+                            house.id(),
+                            house.address(),
+                            house.maxOccupant(),
+                            current,
+                            house.maxOccupant() - current,
+                            house.landlordId(),
+                            house.landlordName()
+                    );
+                })
+                .filter(h -> h.availableSpots() > 0)
+                .toList();
     }
 }

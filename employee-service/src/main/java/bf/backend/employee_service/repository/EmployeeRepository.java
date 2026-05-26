@@ -24,5 +24,7 @@ public interface EmployeeRepository extends MongoRepository<Employee, String> {
 
     List<Employee> findByHouseId(Long houseId);
 
+    List<Employee> findByHouseIdIsNotNull();
+
     Page<Employee> findAll(Pageable pageable);
 }

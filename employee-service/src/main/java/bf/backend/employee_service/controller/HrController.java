@@ -2,6 +2,7 @@ package bf.backend.employee_service.controller;
 
 import bf.backend.employee_service.dto.response.ApplicationTrackingItem;
 import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
+import bf.backend.employee_service.dto.response.HouseOccupancyResponse;
 import bf.backend.employee_service.dto.response.PageResponse;
 import bf.backend.employee_service.service.HrEmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -58,5 +59,35 @@ public class HrController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     public ResponseEntity<List<ApplicationTrackingItem>> getApplicationTrackingItems() {
         return ResponseEntity.ok(hrEmployeeService.getApplicationTrackingItems());
+    }
+
+    @PutMapping("/employees/{employeeId}/house/{houseId}")
+    @Operation(summary = "Assign or reassign an employee to a house — validates against maxOccupant")
+    @ApiResponse(responseCode = "200", description = "Employee housing assignment updated")
+    @ApiResponse(responseCode = "400", description = "House is at full capacity")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    @ApiResponse(responseCode = "404", description = "Employee or house not found")
+    public ResponseEntity<EmployeeSummaryResponse> assignHouse(
+            @PathVariable String employeeId,
+            @PathVariable Long houseId) {
+        return ResponseEntity.ok(hrEmployeeService.assignHouse(employeeId, houseId));
+    }
+
+    @DeleteMapping("/employees/{employeeId}/house")
+    @Operation(summary = "Remove an employee from their current house")
+    @ApiResponse(responseCode = "200", description = "Employee removed from house")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeSummaryResponse> removeHouse(
+            @PathVariable String employeeId) {
+        return ResponseEntity.ok(hrEmployeeService.removeHouse(employeeId));
+    }
+
+    @GetMapping("/housing/available")
+    @Operation(summary = "List all houses that have at least one available spot")
+    @ApiResponse(responseCode = "200", description = "Available houses returned with current occupancy")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    public ResponseEntity<List<HouseOccupancyResponse>> getAvailableHouses() {
+        return ResponseEntity.ok(hrEmployeeService.getAvailableHouses());
     }
 }

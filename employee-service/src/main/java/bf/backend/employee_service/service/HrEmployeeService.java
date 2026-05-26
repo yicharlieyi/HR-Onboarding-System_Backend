@@ -2,6 +2,7 @@ package bf.backend.employee_service.service;
 
 import bf.backend.employee_service.dto.response.ApplicationTrackingItem;
 import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
+import bf.backend.employee_service.dto.response.HouseOccupancyResponse;
 import bf.backend.employee_service.dto.response.PageResponse;
 
 import java.util.List;
@@ -15,4 +16,10 @@ public interface HrEmployeeService {
     List<ApplicationTrackingItem> getApplicationTrackingItems();
 
     List<EmployeeSummaryResponse> getResidentsByHouseId(Long houseId);
+
+    EmployeeSummaryResponse assignHouse(String employeeId, Long houseId);
+
+    EmployeeSummaryResponse removeHouse(String employeeId);
+
+    List<HouseOccupancyResponse> getAvailableHouses();
 }
