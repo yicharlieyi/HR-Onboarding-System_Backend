@@ -1,7 +1,7 @@
 package com.beaconfire.housingservice.service;
 
 import com.beaconfire.housingservice.client.EmployeeServiceClient;
-import com.beaconfire.housingservice.dto.EmployeeProfileDTO;
+import com.beaconfire.housingservice.dto.EmployeeNameResponse;
 import com.beaconfire.housingservice.dto.FacilityReportDetailResponse;
 import com.beaconfire.housingservice.dto.FacilityReportRequest;
 import com.beaconfire.housingservice.dto.FacilityReportResponse;
@@ -27,9 +27,9 @@ public class FacilityReportService {
     private final EmployeeServiceClient employeeServiceClient;
 
     public FacilityReportService(FacilityReportRepository facilityReportRepository,
-            FacilityRepository facilityRepository,
-            FacilityReportDetailRepository detailRepository,
-            EmployeeServiceClient employeeServiceClient) {
+                                 FacilityRepository facilityRepository,
+                                 FacilityReportDetailRepository detailRepository,
+                                 EmployeeServiceClient employeeServiceClient) {
         this.facilityReportRepository = facilityReportRepository;
         this.facilityRepository = facilityRepository;
         this.detailRepository = detailRepository;
@@ -190,12 +190,21 @@ public class FacilityReportService {
 
     private String getEmployeeName(Long employeeId) {
         try {
-            EmployeeProfileDTO employee = employeeServiceClient.getEmployeeProfile(employeeId);
-            // use preferredName if exists, otherwise use firstName + lastName
+            EmployeeNameResponse employee = employeeServiceClient.getEmployeeNameByUserId(employeeId);
+
+            if (employee == null) {
+                return "Employee #" + employeeId;
+            }
+
             if (employee.getPreferredName() != null && !employee.getPreferredName().isBlank()) {
                 return employee.getPreferredName();
             }
-            return employee.getFirstName() + " " + employee.getLastName();
+
+            String firstName = employee.getFirstName() == null ? "" : employee.getFirstName();
+            String lastName = employee.getLastName() == null ? "" : employee.getLastName();
+            String fullName = (firstName + " " + lastName).trim();
+
+            return fullName.isBlank() ? "Employee #" + employeeId : fullName;
         } catch (Exception e) {
             return "Employee #" + employeeId;
         }

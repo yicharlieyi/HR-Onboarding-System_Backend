@@ -1,5 +1,7 @@
 package com.beaconfire.housingservice.service;
 
+import com.beaconfire.housingservice.client.EmployeeServiceClient;
+import com.beaconfire.housingservice.dto.EmployeeNameResponse;
 import com.beaconfire.housingservice.dto.FacilityReportDetailRequest;
 import com.beaconfire.housingservice.dto.FacilityReportDetailResponse;
 import com.beaconfire.housingservice.entity.FacilityReport;
@@ -16,11 +18,15 @@ public class FacilityReportDetailService {
 
     private final FacilityReportDetailRepository detailRepository;
     private final FacilityReportRepository reportRepository;
+    private final EmployeeServiceClient employeeServiceClient;
+
 
     public FacilityReportDetailService(FacilityReportDetailRepository detailRepository,
-                                       FacilityReportRepository reportRepository) {
+                                       FacilityReportRepository reportRepository,
+                                       EmployeeServiceClient employeeServiceClient) {
         this.detailRepository = detailRepository;
         this.reportRepository = reportRepository;
+        this.employeeServiceClient = employeeServiceClient;
     }
 
     public FacilityReportDetailResponse createDetail(FacilityReportDetailRequest request) {
@@ -91,6 +97,8 @@ public class FacilityReportDetailService {
     }
 
     private FacilityReportDetailResponse mapToResponse(FacilityReportDetail detail) {
+        String commenterName = getEmployeeName(detail.getEmployeeId());
+
         return FacilityReportDetailResponse.builder()
                 .id(detail.getId())
                 .facilityReportId(detail.getFacilityReport().getId())
@@ -98,11 +106,34 @@ public class FacilityReportDetailService {
                 .comment(detail.getComment())
                 .createDate(detail.getCreateDate())
                 .lastModificationDate(detail.getLastModificationDate())
+                .commenterName(commenterName)
                 .build();
     }
 
     private FacilityReport getReportOrThrow(Long reportId) {
         return reportRepository.findById(reportId)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility report not found with id: " + reportId));
+    }
+
+    private String getEmployeeName(Long employeeId) {
+        try {
+            EmployeeNameResponse employee = employeeServiceClient.getEmployeeNameByUserId(employeeId);
+
+            if (employee == null) {
+                return "Employee #" + employeeId;
+            }
+
+            if (employee.getPreferredName() != null && !employee.getPreferredName().isBlank()) {
+                return employee.getPreferredName();
+            }
+
+            String firstName = employee.getFirstName() == null ? "" : employee.getFirstName();
+            String lastName = employee.getLastName() == null ? "" : employee.getLastName();
+            String fullName = (firstName + " " + lastName).trim();
+
+            return fullName.isBlank() ? "Employee #" + employeeId : fullName;
+        } catch (Exception e) {
+            return "Employee #" + employeeId;
+        }
     }
 }
