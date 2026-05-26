@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
-@CrossOrigin(origins = "*")
 @Tag(name = "Authentication", description = "Login and Registration")
 public class AuthController {
     private final AuthService authService;
