@@ -17,7 +17,7 @@ public class JwtProvider {
     @Value("${security.jwt.token.expiration:86400000}")
     private Long expiration;
 
-    public String createToken(UserDetails userDetails, Long userId) {
+    public String createToken(UserDetails userDetails){
         Claims claims = Jwts.claims().setSubject(userDetails.getUsername());
         claims.put("roles", userDetails.getAuthorities());
         claims.put("userId", ((AuthUserDetail) userDetails).getId());
@@ -30,3 +30,4 @@ public class JwtProvider {
                 .compact();
     }
 }
+
