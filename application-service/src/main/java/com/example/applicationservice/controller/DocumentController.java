@@ -103,6 +103,21 @@ public class DocumentController {
                 .build());
     }
 
+    // Employee: get documents by current user and application type
+    @Operation(
+            summary = "Get documents for current user by application type",
+            description = "Returns document metadata for workflows belonging to the current employee and specified application type, such as ONBOARDING or OPT_STEM."
+    )
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/me/application-type/{type}")
+    public ResponseEntity<DataResponse> getDocumentsByCurrentUserAndApplicationType(@PathVariable String type) {
+        List<DocumentResponse> response = documentService.getDocumentsByCurrentUserAndApplicationType(type);
+        return ResponseEntity.ok(DataResponse.builder()
+                .message("Documents retrieved successfully")
+                .data(response)
+                .build());
+    }
+
     // Employee: check all required documents before submission
     @Operation(
             summary = "Check required documents",

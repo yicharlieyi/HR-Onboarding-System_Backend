@@ -9,7 +9,9 @@ import com.example.applicationservice.exception.DocumentNotFoundException;
 import com.example.applicationservice.exception.RequiredDocumentMissingException;
 import com.example.applicationservice.repository.ApplicationWorkFlowRepository;
 import com.example.applicationservice.repository.DigitalDocumentRepository;
+import com.example.applicationservice.security.AuthUserDetail;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,6 +78,16 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
+    public List<DocumentResponse> getDocumentsByCurrentUserAndApplicationType(String applicationType) {
+        Long currentUserId = getCurrentUserId();
+        return documentRepository
+                .findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(currentUserId, applicationType)
+                .stream()
+                .map(this::toDocumentResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void checkRequiredDocuments(Integer applicationId) {
         List<DigitalDocument> requiredDocs = documentRepository
                 .findByApplicationWorkFlowIdAndIsRequired(applicationId, 1);
@@ -83,6 +95,13 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RequiredDocumentMissingException(
                     "No required documents found for application: " + applicationId);
         }
+    }
+
+    private Long getCurrentUserId() {
+        AuthUserDetail userDetail = (AuthUserDetail) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        String username = userDetail.getUsername();
+        return Long.parseLong(username);
     }
 
     private DocumentResponse toDocumentResponse(DigitalDocument document) {
