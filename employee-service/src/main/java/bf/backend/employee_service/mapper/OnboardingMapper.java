@@ -1,5 +1,6 @@
 package bf.backend.employee_service.mapper;
 
+import bf.backend.employee_service.dto.response.ApplicationCommentResponse;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
 import bf.backend.employee_service.entity.ApplicationStatus;
 import bf.backend.employee_service.entity.Employee;
@@ -10,6 +11,10 @@ public final class OnboardingMapper {
     private OnboardingMapper() {}
 
     public static OnboardingApplicationResponse toResponse(OnboardingApplication app) {
+        var comments = app.getComments() == null ? java.util.List.of() :
+                app.getComments().stream()
+                        .map(c -> new ApplicationCommentResponse(c.getId(), c.getAuthorId(), c.getCreatedAt(), c.getContent()))
+                        .toList();
         return new OnboardingApplicationResponse(
                 app.getId(),
                 app.getEmployeeId(),
@@ -19,7 +24,8 @@ public final class OnboardingMapper {
                 app.getReviewedAt(),
                 app.getReviewedBy(),
                 app.getCreatedAt(),
-                app.getUpdatedAt()
+                app.getUpdatedAt(),
+                comments
         );
     }
 

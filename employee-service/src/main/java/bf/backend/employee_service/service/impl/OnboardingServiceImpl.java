@@ -1,5 +1,6 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.dto.request.AddCommentRequest;
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -169,6 +171,22 @@ public class OnboardingServiceImpl implements OnboardingService {
         OnboardingApplication saved = onboardingApplicationRepository.save(application);
         emitNotification(saved);
         return OnboardingMapper.toResponse(saved);
+    }
+
+    @Override
+    public OnboardingApplicationResponse addComment(String applicationId, AddCommentRequest req) {
+        OnboardingApplication application = onboardingApplicationRepository.findById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Onboarding application not found: " + applicationId));
+
+        ApplicationComment comment = new ApplicationComment(
+                UUID.randomUUID().toString(),
+                SecurityUtils.getCurrentUserId(),
+                LocalDateTime.now(),
+                req.content()
+        );
+        application.getComments().add(comment);
+        return OnboardingMapper.toResponse(onboardingApplicationRepository.save(application));
     }
 
     // ── private helpers ───────────────────────────────────────────────────────

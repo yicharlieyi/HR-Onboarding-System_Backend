@@ -1,5 +1,6 @@
 package bf.backend.employee_service.controller;
 
+import bf.backend.employee_service.dto.request.AddCommentRequest;
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
 import bf.backend.employee_service.dto.response.EmployeeProfileResponse;
@@ -71,6 +72,18 @@ public class OnboardingController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     public ResponseEntity<List<OnboardingApplicationResponse>> listPendingApplications() {
         return ResponseEntity.ok(onboardingService.listPendingApplications());
+    }
+
+    @PostMapping("/{applicationId}/comment")
+    @PreAuthorize("hasRole('HR')")
+    @Operation(summary = "Add a comment to an onboarding application — HR only")
+    @ApiResponse(responseCode = "200", description = "Comment added")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    @ApiResponse(responseCode = "404", description = "Application not found")
+    public ResponseEntity<OnboardingApplicationResponse> addComment(
+            @PathVariable String applicationId,
+            @RequestBody @Valid AddCommentRequest req) {
+        return ResponseEntity.ok(onboardingService.addComment(applicationId, req));
     }
 
     @PostMapping("/{applicationId}/review")
