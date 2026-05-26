@@ -88,6 +88,7 @@ public final class EmployeeMapper {
                 e.getUserId(),
                 e.getFirstName(),
                 e.getLastName(),
+                e.getPreferredName(),
                 e.getEmail(),
                 SsnUtils.maskSsn(e.getSsn()),
                 e.getEmploymentStartDate(),
