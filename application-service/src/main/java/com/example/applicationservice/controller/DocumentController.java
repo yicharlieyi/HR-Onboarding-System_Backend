@@ -86,17 +86,32 @@ public class DocumentController {
                 .build());
     }
 
-    // Employee + HR: get documents by employee auth userId and application type
+    // HR: get documents by employee auth userId and application type
     @Operation(
             summary = "Get documents by employee and application type",
             description = "Returns document metadata for workflows belonging to one employee auth userId and application type, such as ONBOARDING or OPT_STEM."
     )
-    @PreAuthorize("hasAnyRole( 'HR')")
+    @PreAuthorize("hasRole('HR')")
     @GetMapping("/employee/{employeeId}/application-type/{applicationType}")
     public ResponseEntity<DataResponse> getDocumentsByEmployeeIdAndApplicationType(@PathVariable Long employeeId,
                                                                                    @PathVariable String applicationType) {
         List<DocumentResponse> response = documentService
                 .getDocumentsByEmployeeIdAndApplicationType(employeeId, applicationType);
+        return ResponseEntity.ok(DataResponse.builder()
+                .message("Documents retrieved successfully")
+                .data(response)
+                .build());
+    }
+
+    // Employee: get documents by current user and application type
+    @Operation(
+            summary = "Get documents for current user by application type",
+            description = "Returns document metadata for workflows belonging to the current employee and specified application type, such as ONBOARDING or OPT_STEM."
+    )
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/me/application-type/{type}")
+    public ResponseEntity<DataResponse> getDocumentsByCurrentUserAndApplicationType(@PathVariable String type) {
+        List<DocumentResponse> response = documentService.getDocumentsByCurrentUserAndApplicationType(type);
         return ResponseEntity.ok(DataResponse.builder()
                 .message("Documents retrieved successfully")
                 .data(response)
