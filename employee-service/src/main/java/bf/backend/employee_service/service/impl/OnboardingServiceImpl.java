@@ -3,6 +3,7 @@ package bf.backend.employee_service.service.impl;
 import bf.backend.employee_service.dto.request.AddCommentRequest;
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.HrOnboardingProfileResponse;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
@@ -187,6 +188,26 @@ public class OnboardingServiceImpl implements OnboardingService {
         );
         application.getComments().add(comment);
         return OnboardingMapper.toResponse(onboardingApplicationRepository.save(application));
+    }
+
+    @Override
+    public HrOnboardingProfileResponse getHrOnboardingProfile(String employeeId) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found: " + employeeId));
+
+        VisaStatus activeVisa = visaStatusRepository
+                .findByEmployeeIdAndActiveFlagTrue(employee.getId())
+                .orElse(null);
+
+        List<PersonalDocument> documents = personalDocumentRepository
+                .findByEmployeeIdOrderByCreatedAtDesc(employee.getId());
+
+        OnboardingApplication application = onboardingApplicationRepository
+                .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
+                .orElse(null);
+
+        return EmployeeMapper.toHrOnboardingProfile(employee, activeVisa, documents, application);
     }
 
     // ── private helpers ───────────────────────────────────────────────────────
