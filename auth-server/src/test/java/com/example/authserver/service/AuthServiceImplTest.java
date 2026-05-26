@@ -102,7 +102,7 @@ public class AuthServiceImplTest {
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
         when(authentication.getPrincipal()).thenReturn(userDetail);
         when(userRepository.findByUsername("alice")).thenReturn(Optional.of(mockUser));
-        when(jwtProvider.createToken(any())).thenReturn("mockToken");
+        when(jwtProvider.createToken(any(), any())).thenReturn("mockToken");
 
         AuthResponse response = authService.login(request);
 
