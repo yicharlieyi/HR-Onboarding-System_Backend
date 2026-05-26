@@ -3,6 +3,43 @@
   <component name="CompilerConfiguration">
     <annotationProcessing>
       <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="config-server" />
+        <module name="application-service" />
+        <module name="discovery" />
+        <module name="auth-server" />
+        <module name="api-gateway" />
+        <module name="employee-service" />
+        <module name="housing-service" />
+      </profile>
+      <profile name="Annotation profile for employee-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
+        <module name="eureka-server" />
+        <module name="employee-service" />
+        <module name="housing-service" />
+        <module name="email-service" />
+      </profile>
     </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="api-gateway" options="-parameters" />
+      <module name="application-service" options="-parameters" />
+      <module name="auth-server" options="-parameters" />
+      <module name="config-server" options="-parameters" />
+      <module name="discovery" options="-parameters" />
+      <module name="email-service" options="-parameters" />
+      <module name="employee-service" options="-parameters" />
+      <module name="eureka-server" options="-parameters" />
+      <module name="housing-service" options="-parameters" />
+    </option>
   </component>
 </project>

@@ -161,11 +161,10 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         }
 
         AuthUserDetail userDetail = (AuthUserDetail) authentication.getPrincipal();
+        String token = jwtProvider.createToken(userDetail);
 
         User user = userRepository.findByUsername(userDetail.getUsername())
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
-
-        String token = jwtProvider.createToken(userDetail, user.getId());
 
         return AuthResponse.builder()
                 .token(token)
