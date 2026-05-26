@@ -27,7 +27,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     @Transactional
-    public DocumentResponse uploadDocument(DocumentUploadRequest request) {
+    public DocumentResponse createDocumentMetadata(DocumentUploadRequest request) {
         ApplicationWorkFlow application = applicationRepository.findById(request.getApplicationId())
                 .orElseThrow(() -> new ApplicationNotFoundException(
                         "Application not found with id: " + request.getApplicationId()));
