@@ -1,5 +1,7 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.client.ApplicationServiceClient;
+import bf.backend.employee_service.dto.request.ApplicationDocumentMetadataRequest;
 import bf.backend.employee_service.dto.request.DocumentUploadMetadata;
 import bf.backend.employee_service.dto.response.DocumentResponse;
 import bf.backend.employee_service.entity.Employee;
@@ -32,6 +34,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final EmployeeRepository employeeRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
     private final FileStorageService fileStorageService;
+    private final ApplicationServiceClient applicationServiceClient;
 
     @Override
     public DocumentResponse uploadDocument(MultipartFile file, DocumentUploadMetadata meta) {
@@ -41,7 +44,23 @@ public class DocumentServiceImpl implements DocumentService {
         String s3Key = fileStorageService.upload(file, "documents/" + employee.getId());
 
         PersonalDocument doc = DocumentMapper.toEntity(meta, s3Key, employee);
-        return DocumentMapper.toResponse(personalDocumentRepository.save(doc));
+        PersonalDocument saved = personalDocumentRepository.save(doc);
+        try {
+            applicationServiceClient.createDocumentMetadata(
+                    ApplicationDocumentMetadataRequest.builder()
+                            .applicationId(meta.applicationId())
+                            .type(meta.documentType().name())
+                            .isRequired(1)
+                            .path(s3Key)
+                            .title(meta.title())
+                            .description(meta.comment())
+                            .build()
+            );
+        } catch (Exception e) {
+            System.err.println("Failed to sync document metadata to Application Service. applicationId="
+                    + meta.applicationId() + ", title=" + meta.title());
+        }
+        return DocumentMapper.toResponse(saved);
     }
 
     @Override

@@ -32,8 +32,8 @@ public class DocumentController {
     )
     @PreAuthorize("hasRole('EMPLOYEE')")
     @PostMapping
-    public ResponseEntity<DataResponse> uploadDocument(@Valid @RequestBody DocumentUploadRequest request) {
-        DocumentResponse response = documentService.uploadDocument(request);
+    public ResponseEntity<DataResponse> createDocumentMetadata(@Valid @RequestBody DocumentUploadRequest request) {
+        DocumentResponse response = documentService.createDocumentMetadata(request);
         return ResponseEntity.ok(DataResponse.builder()
                 .message("Document uploaded successfully")
                 .data(response)
