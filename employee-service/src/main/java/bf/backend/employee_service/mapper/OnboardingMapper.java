@@ -24,8 +24,7 @@ public final class OnboardingMapper {
                 app.getReviewedAt(),
                 app.getReviewedBy(),
                 app.getCreatedAt(),
-                app.getUpdatedAt(),
-                comments
+                app.getUpdatedAt()
         );
     }
 
