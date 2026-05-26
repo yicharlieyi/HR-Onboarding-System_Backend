@@ -19,6 +19,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import bf.backend.employee_service.client.ApplicationServiceClient;
 
 import java.time.Duration;
 import java.util.List;
@@ -39,6 +40,7 @@ class DocumentServiceImplTest {
     @Mock private EmployeeRepository employeeRepository;
     @Mock private PersonalDocumentRepository personalDocumentRepository;
     @Mock private FileStorageService fileStorageService;
+    @Mock private ApplicationServiceClient applicationServiceClient;
 
     @InjectMocks
     private DocumentServiceImpl service;
@@ -64,8 +66,7 @@ class DocumentServiceImplTest {
     void uploadDocument_savesAndReturnsResponse() {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "resume.pdf", "application/pdf", new byte[100]);
-        var meta = new DocumentUploadMetadata("Resume", null, DocumentType.OTHER, null);
-
+        var meta = new DocumentUploadMetadata(1, "Resume", null, DocumentType.OTHER, null);
         when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
         when(fileStorageService.upload(any(), anyString())).thenReturn("documents/10/uuid-resume.pdf");
         when(personalDocumentRepository.save(any())).thenAnswer(inv -> {
@@ -84,7 +85,7 @@ class DocumentServiceImplTest {
     void uploadDocument_throwsWhenFileTooLarge() {
         byte[] bigData = new byte[(int) (10L * 1024 * 1024 + 1)];
         MockMultipartFile file = new MockMultipartFile("file", "big.pdf", "application/pdf", bigData);
-        var meta = new DocumentUploadMetadata("Big", null, DocumentType.OTHER, null);
+        var meta = new DocumentUploadMetadata(1,"Big", null, DocumentType.OTHER, null);
 
         assertThatThrownBy(() -> service.uploadDocument(file, meta))
                 .isInstanceOf(ValidationException.class)
@@ -95,7 +96,7 @@ class DocumentServiceImplTest {
     void uploadDocument_throwsWhenUnsupportedContentType() {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "script.js", "application/javascript", new byte[100]);
-        var meta = new DocumentUploadMetadata("Script", null, DocumentType.OTHER, null);
+        var meta = new DocumentUploadMetadata(1,"Script", null, DocumentType.OTHER, null);
 
         assertThatThrownBy(() -> service.uploadDocument(file, meta))
                 .isInstanceOf(ValidationException.class)
