@@ -1,5 +1,6 @@
 package bf.backend.employee_service.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -20,9 +21,12 @@ import java.util.List;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
+    @Value("${security.jwt.token.key}")
+    private String jwtKey;
+
     @Bean
-    public GatewayHeaderAuthFilter gatewayHeaderAuthFilter() {
-        return new GatewayHeaderAuthFilter();
+    public JwtAuthFilter jwtAuthFilter() {
+        return new JwtAuthFilter(jwtKey);
     }
 
     @Bean
@@ -46,7 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(gatewayHeaderAuthFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
