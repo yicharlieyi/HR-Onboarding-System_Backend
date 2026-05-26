@@ -100,8 +100,7 @@ public class DocumentServiceImpl implements DocumentService {
     private Long getCurrentUserId() {
         AuthUserDetail userDetail = (AuthUserDetail) SecurityContextHolder.getContext()
                 .getAuthentication().getPrincipal();
-        String username = userDetail.getUsername();
-        return Long.parseLong(username);
+        return userDetail.getUserId();
     }
 
     private DocumentResponse toDocumentResponse(DigitalDocument document) {
