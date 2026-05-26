@@ -3,6 +3,7 @@ package bf.backend.employee_service.controller;
 import bf.backend.employee_service.dto.request.AddCommentRequest;
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.ApplicationCommentResponse;
 import bf.backend.employee_service.dto.response.HrOnboardingProfileResponse;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
 import bf.backend.employee_service.service.OnboardingService;
@@ -78,7 +79,7 @@ public class OnboardingController {
     @ApiResponse(responseCode = "200", description = "Comment added")
     @ApiResponse(responseCode = "403", description = "HR role required")
     @ApiResponse(responseCode = "404", description = "Application not found")
-    public ResponseEntity<OnboardingApplicationResponse> addComment(
+    public ResponseEntity<ApplicationCommentResponse> addComment(
             @PathVariable String applicationId,
             @RequestBody @Valid AddCommentRequest req) {
         return ResponseEntity.ok(onboardingService.addComment(applicationId, req));
