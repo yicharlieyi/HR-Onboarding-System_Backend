@@ -6,6 +6,7 @@ import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.util.SsnUtils;
 
 import java.util.List;
+import java.util.Optional;
 
 public final class EmployeeMapper {
 
@@ -93,6 +94,53 @@ public final class EmployeeMapper {
                 SsnUtils.maskSsn(e.getSsn()),
                 e.getEmploymentStartDate(),
                 activeVisaResponse
+        );
+    }
+
+    public static HrOnboardingProfileResponse toHrOnboardingProfile(
+            Employee e,
+            VisaStatus activeVisa,
+            List<PersonalDocument> documents,
+            OnboardingApplication application) {
+
+        ContactResponse reference = e.getContacts().stream()
+                .filter(c -> c.getType() == ContactType.REFERENCE)
+                .findFirst()
+                .map(ContactMapper::toResponse)
+                .orElse(null);
+
+        List<ContactResponse> emergencyContacts = e.getContacts().stream()
+                .filter(c -> c.getType() == ContactType.EMERGENCY)
+                .map(ContactMapper::toResponse)
+                .toList();
+
+        return new HrOnboardingProfileResponse(
+                e.getId(),
+                e.getUserId(),
+                e.getFirstName(),
+                e.getLastName(),
+                e.getMiddleName(),
+                e.getPreferredName(),
+                e.getEmail(),
+                e.getCellPhone(),
+                e.getAlternatePhone(),
+                e.getGender(),
+                e.getSsn(),
+                e.getDateOfBirth(),
+                e.getAvatarUrl(),
+                e.getCitizenshipStatus(),
+                e.getDriverLicense(),
+                e.getDriverLicenseExpiration(),
+                e.getHouseId(),
+                e.getEmploymentStartDate(),
+                e.getEmploymentEndDate(),
+                e.getCreatedAt(),
+                e.getAddresses().stream().map(AddressMapper::toResponse).toList(),
+                reference,
+                emergencyContacts,
+                activeVisa != null ? VisaStatusMapper.toResponse(activeVisa) : null,
+                documents.stream().map(DocumentMapper::toResponse).toList(),
+                application != null ? OnboardingMapper.toResponse(application) : null
         );
     }
 

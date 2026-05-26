@@ -1,6 +1,7 @@
 package com.example.authserver.security;
 
 import lombok.Builder;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -8,7 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 @Builder
+@Getter
 public class AuthUserDetail implements UserDetails {
+    private Integer id;
     private String username;
     private String password;
     private boolean accountNonExpired;

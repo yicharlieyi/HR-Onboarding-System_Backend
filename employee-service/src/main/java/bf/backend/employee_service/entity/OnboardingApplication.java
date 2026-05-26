@@ -11,6 +11,8 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Document(collection = "onboarding_applications")
 @Getter
@@ -30,6 +32,8 @@ public class OnboardingApplication {
     private LocalDateTime submittedAt;
     private LocalDateTime reviewedAt;
     private Long reviewedBy;
+
+    private List<ApplicationComment> comments = new ArrayList<>();
 
     @CreatedDate
     private LocalDateTime createdAt;
