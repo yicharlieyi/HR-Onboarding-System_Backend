@@ -43,6 +43,15 @@ public class HrController {
         return ResponseEntity.ok(hrEmployeeService.searchEmployees(query));
     }
 
+    @GetMapping("/house/{houseId}/residents")
+    @Operation(summary = "Get all employees assigned to a house — HR only")
+    @ApiResponse(responseCode = "200", description = "Resident list returned")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    public ResponseEntity<List<EmployeeSummaryResponse>> getResidentsByHouseId(
+            @PathVariable Long houseId) {
+        return ResponseEntity.ok(hrEmployeeService.getResidentsByHouseId(houseId));
+    }
+
     @GetMapping("/tracking")
     @Operation(summary = "Combined application tracking — PENDING onboarding and STEM OPT EAD uploads awaiting review")
     @ApiResponse(responseCode = "200", description = "Tracking items returned")

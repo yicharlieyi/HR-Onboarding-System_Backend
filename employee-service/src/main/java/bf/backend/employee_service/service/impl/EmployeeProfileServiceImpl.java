@@ -1,11 +1,13 @@
 package bf.backend.employee_service.service.impl;
 
 import bf.backend.employee_service.dto.request.*;
+import bf.backend.employee_service.entity.ContactType;
 import bf.backend.employee_service.dto.response.EmployeeFullProfileResponse;
 import bf.backend.employee_service.dto.response.EmployeeProfileResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.UnauthorizedActionException;
+import bf.backend.employee_service.mapper.ContactMapper;
 import bf.backend.employee_service.mapper.EmployeeMapper;
 import bf.backend.employee_service.repository.OnboardingApplicationRepository;
 import bf.backend.employee_service.repository.PersonalDocumentRepository;
@@ -47,6 +49,64 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     public EmployeeFullProfileResponse getFullProfileById(String employeeId) {
         Employee employee = findById(employeeId);
         return buildFullProfileResponse(employee);
+    }
+
+    @Override
+    public EmployeeProfileResponse updatePersonal(String employeeId, UpdatePersonalRequest req) {
+        Employee employee = findById(employeeId);
+        checkAccess(employee);
+        employee.setEmail(req.email());
+        employee.setCellPhone(req.cellPhone());
+        employee.setAlternatePhone(req.alternatePhone());
+        employee.setGender(req.gender());
+        employee.setDateOfBirth(req.dateOfBirth());
+        return buildProfileResponse(employeeRepository.save(employee));
+    }
+
+    @Override
+    public EmployeeProfileResponse addContact(String employeeId, ContactRequest req) {
+        Employee employee = findById(employeeId);
+        checkAccess(employee);
+        if (req.type() != ContactType.EMERGENCY) {
+            throw new bf.backend.employee_service.exception.ValidationException(
+                    "Only EMERGENCY contacts can be added via this endpoint.");
+        }
+        employee.addContact(ContactMapper.toEntity(req));
+        return buildProfileResponse(employeeRepository.save(employee));
+    }
+
+    @Override
+    public EmployeeProfileResponse updateContactById(String employeeId, String contactId, ContactRequest req) {
+        Employee employee = findById(employeeId);
+        checkAccess(employee);
+        Contact contact = employee.getContacts().stream()
+                .filter(c -> contactId.equals(c.getId()))
+                .findFirst()
+                .orElseThrow(() -> new bf.backend.employee_service.exception.ResourceNotFoundException(
+                        "Contact not found: " + contactId));
+        contact.setType(req.type());
+        contact.setFirstName(req.firstName());
+        contact.setLastName(req.lastName());
+        contact.setMiddleName(req.middleName());
+        contact.setCellPhone(req.cellPhone());
+        contact.setAlternatePhone(req.alternatePhone());
+        contact.setEmail(req.email());
+        contact.setRelationship(req.relationship());
+        contact.setAddress(req.address());
+        return buildProfileResponse(employeeRepository.save(employee));
+    }
+
+    @Override
+    public EmployeeProfileResponse deleteContactById(String employeeId, String contactId) {
+        Employee employee = findById(employeeId);
+        checkAccess(employee);
+        boolean removed = employee.getContacts()
+                .removeIf(c -> contactId.equals(c.getId()));
+        if (!removed) {
+            throw new bf.backend.employee_service.exception.ResourceNotFoundException(
+                    "Contact not found: " + contactId);
+        }
+        return buildProfileResponse(employeeRepository.save(employee));
     }
 
     @Override

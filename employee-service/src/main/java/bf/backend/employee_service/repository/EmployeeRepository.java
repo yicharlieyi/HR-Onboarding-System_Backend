@@ -22,5 +22,7 @@ public interface EmployeeRepository extends MongoRepository<Employee, String> {
     @Query("{ '$or': [ { 'firstName': { '$regex': ?0, '$options': 'i' } }, { 'lastName': { '$regex': ?0, '$options': 'i' } }, { 'preferredName': { '$regex': ?0, '$options': 'i' } } ] }")
     List<Employee> searchByName(String query);
 
+    List<Employee> findByHouseId(Long houseId);
+
     Page<Employee> findAll(Pageable pageable);
 }

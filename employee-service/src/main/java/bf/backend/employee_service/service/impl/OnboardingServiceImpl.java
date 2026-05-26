@@ -3,6 +3,7 @@ package bf.backend.employee_service.service.impl;
 import bf.backend.employee_service.dto.request.AddCommentRequest;
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.ApplicationCommentResponse;
 import bf.backend.employee_service.dto.response.HrOnboardingProfileResponse;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
 import bf.backend.employee_service.entity.*;
@@ -175,7 +176,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     }
 
     @Override
-    public OnboardingApplicationResponse addComment(String applicationId, AddCommentRequest req) {
+    public ApplicationCommentResponse addComment(String applicationId, AddCommentRequest req) {
         OnboardingApplication application = onboardingApplicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Onboarding application not found: " + applicationId));
@@ -187,7 +188,13 @@ public class OnboardingServiceImpl implements OnboardingService {
                 req.content()
         );
         application.getComments().add(comment);
-        return OnboardingMapper.toResponse(onboardingApplicationRepository.save(application));
+        onboardingApplicationRepository.save(application);
+        return new ApplicationCommentResponse(
+                comment.getId(),
+                comment.getAuthorId(),
+                comment.getCreatedAt(),
+                comment.getContent()
+        );
     }
 
     @Override

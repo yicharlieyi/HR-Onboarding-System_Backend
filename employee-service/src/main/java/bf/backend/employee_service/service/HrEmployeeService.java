@@ -13,4 +13,6 @@ public interface HrEmployeeService {
     List<EmployeeSummaryResponse> searchEmployees(String query);
 
     List<ApplicationTrackingItem> getApplicationTrackingItems();
+
+    List<EmployeeSummaryResponse> getResidentsByHouseId(Long houseId);
 }

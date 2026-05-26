@@ -4,6 +4,8 @@ import bf.backend.employee_service.dto.request.ContactRequest;
 import bf.backend.employee_service.dto.response.ContactResponse;
 import bf.backend.employee_service.entity.Contact;
 
+import java.util.UUID;
+
 public final class ContactMapper {
 
     private ContactMapper() {}
@@ -25,6 +27,7 @@ public final class ContactMapper {
 
     public static Contact toEntity(ContactRequest r) {
         Contact c = new Contact();
+        c.setId(UUID.randomUUID().toString());
         c.setType(r.type());
         c.setFirstName(r.firstName());
         c.setLastName(r.lastName());

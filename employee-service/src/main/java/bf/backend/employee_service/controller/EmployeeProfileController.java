@@ -50,6 +50,53 @@ public class EmployeeProfileController {
         return ResponseEntity.ok(employeeProfileService.getFullProfileById(id));
     }
 
+    @PutMapping("/{id}/personal")
+    @Operation(summary = "Update personal contact info (email, cell phone, alternate phone, gender, date of birth)")
+    @ApiResponse(responseCode = "200", description = "Profile updated")
+    @ApiResponse(responseCode = "400", description = "Validation error")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> updatePersonal(
+            @PathVariable String id,
+            @RequestBody @Valid UpdatePersonalRequest req) {
+        return ResponseEntity.ok(employeeProfileService.updatePersonal(id, req));
+    }
+
+    @PostMapping("/{id}/contact")
+    @Operation(summary = "Add a new emergency contact")
+    @ApiResponse(responseCode = "200", description = "Contact added")
+    @ApiResponse(responseCode = "400", description = "Type must be EMERGENCY")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<EmployeeProfileResponse> addContact(
+            @PathVariable String id,
+            @RequestBody @Valid ContactRequest req) {
+        return ResponseEntity.ok(employeeProfileService.addContact(id, req));
+    }
+
+    @PutMapping("/{id}/contact/{contactId}")
+    @Operation(summary = "Update a specific contact by its ID")
+    @ApiResponse(responseCode = "200", description = "Contact updated")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee or contact not found")
+    public ResponseEntity<EmployeeProfileResponse> updateContactById(
+            @PathVariable String id,
+            @PathVariable String contactId,
+            @RequestBody @Valid ContactRequest req) {
+        return ResponseEntity.ok(employeeProfileService.updateContactById(id, contactId, req));
+    }
+
+    @DeleteMapping("/{id}/contact/{contactId}")
+    @Operation(summary = "Delete a specific contact by its ID")
+    @ApiResponse(responseCode = "200", description = "Contact deleted")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee or contact not found")
+    public ResponseEntity<EmployeeProfileResponse> deleteContactById(
+            @PathVariable String id,
+            @PathVariable String contactId) {
+        return ResponseEntity.ok(employeeProfileService.deleteContactById(id, contactId));
+    }
+
     @PutMapping("/{id}/name")
     @Operation(summary = "Update name fields (first, last, middle, preferred)")
     @ApiResponse(responseCode = "200", description = "Profile updated")
