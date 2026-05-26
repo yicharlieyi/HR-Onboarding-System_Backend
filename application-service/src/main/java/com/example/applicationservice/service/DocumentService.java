@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface DocumentService {
     // Employee: upload document
-    DocumentResponse uploadDocument(DocumentUploadRequest request);
+    DocumentResponse createDocumentMetadata(DocumentUploadRequest request);
 
     // Employee + HR: get document by id
     DocumentResponse getDocumentById(Integer id);
