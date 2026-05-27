@@ -19,9 +19,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import bf.backend.employee_service.exception.ResourceNotFoundException;
+import bf.backend.employee_service.exception.ValidationException;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class HrEmployeeServiceImplTest {
@@ -227,5 +230,137 @@ class HrEmployeeServiceImplTest {
         vs.setVisaType(VisaType.F1_OPT_STEM);
         vs.setActiveFlag(true);
         return vs;
+    }
+
+    // ── getResidentsByHouseId ─────────────────────────────────────────────────
+
+    @Test
+    void getResidentsByHouseId_returnsEmployeesForHouse() {
+        employee1.setHouseId(5L);
+        when(employeeRepository.findByHouseId(5L)).thenReturn(List.of(employee1));
+
+        var result = service.getResidentsByHouseId(5L);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).firstName()).isEqualTo("Alice");
+    }
+
+    @Test
+    void getResidentsByHouseId_returnsEmptyWhenNoResidents() {
+        when(employeeRepository.findByHouseId(5L)).thenReturn(List.of());
+
+        var result = service.getResidentsByHouseId(5L);
+
+        assertThat(result).isEmpty();
+    }
+
+    // ── assignHouse ───────────────────────────────────────────────────────────
+
+    @Test
+    void assignHouse_assignsSuccessfully() {
+        HouseInfo house = new HouseInfo(1L, "123 Main St", 4, 100L, "Landlord", "l@example.com", "555-0000");
+        when(employeeRepository.findById("10")).thenReturn(Optional.of(employee1));
+        when(housingServiceClient.getHouseById(1L)).thenReturn(house);
+        when(employeeRepository.findByHouseId(1L)).thenReturn(List.of());
+        when(employeeRepository.save(employee1)).thenReturn(employee1);
+
+        var result = service.assignHouse("10", 1L);
+
+        assertThat(result.firstName()).isEqualTo("Alice");
+        assertThat(employee1.getHouseId()).isEqualTo(1L);
+    }
+
+    @Test
+    void assignHouse_throwsWhenEmployeeNotFound() {
+        when(employeeRepository.findById("10")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.assignHouse("10", 1L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void assignHouse_throwsWhenHouseAtCapacity() {
+        HouseInfo house = new HouseInfo(1L, "123 Main St", 1, 100L, "Landlord", "l@example.com", "555-0000");
+        Employee otherResident = buildEmployee("99", 9L, "Other", "Person");
+        otherResident.setHouseId(1L);
+
+        when(employeeRepository.findById("10")).thenReturn(Optional.of(employee1));
+        when(housingServiceClient.getHouseById(1L)).thenReturn(house);
+        when(employeeRepository.findByHouseId(1L)).thenReturn(List.of(otherResident));
+
+        assertThatThrownBy(() -> service.assignHouse("10", 1L))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("full capacity");
+    }
+
+    // ── removeHouse ───────────────────────────────────────────────────────────
+
+    @Test
+    void removeHouse_clearsHouseId() {
+        employee1.setHouseId(5L);
+        when(employeeRepository.findById("10")).thenReturn(Optional.of(employee1));
+        when(employeeRepository.save(employee1)).thenReturn(employee1);
+
+        var result = service.removeHouse("10");
+
+        assertThat(employee1.getHouseId()).isNull();
+        assertThat(result.firstName()).isEqualTo("Alice");
+    }
+
+    @Test
+    void removeHouse_throwsWhenEmployeeNotFound() {
+        when(employeeRepository.findById("10")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.removeHouse("10"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    // ── getAvailableHouses ────────────────────────────────────────────────────
+
+    @Test
+    void getAvailableHouses_returnsOnlyHousesWithOpenSpots() {
+        HouseInfo full = new HouseInfo(1L, "Full House", 1, 100L, "L1", "l1@example.com", "555-0001");
+        HouseInfo open = new HouseInfo(2L, "Open House", 3, 100L, "L2", "l2@example.com", "555-0002");
+        employee1.setHouseId(1L);
+
+        when(housingServiceClient.getAllHouses()).thenReturn(List.of(full, open));
+        when(employeeRepository.findByHouseIdIsNotNull()).thenReturn(List.of(employee1));
+
+        var result = service.getAvailableHouses();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).houseId()).isEqualTo(2L);
+        assertThat(result.get(0).availableSpots()).isEqualTo(3);
+    }
+
+    @Test
+    void getAvailableHouses_returnsEmptyWhenAllFull() {
+        HouseInfo house = new HouseInfo(1L, "Full St", 1, 100L, "L", "l@example.com", "555-0000");
+        employee1.setHouseId(1L);
+
+        when(housingServiceClient.getAllHouses()).thenReturn(List.of(house));
+        when(employeeRepository.findByHouseIdIsNotNull()).thenReturn(List.of(employee1));
+
+        var result = service.getAvailableHouses();
+
+        assertThat(result).isEmpty();
+    }
+
+    // ── getApplicationTrackingItems (edge case) ───────────────────────────────
+
+    @Test
+    void getApplicationTrackingItems_stemOptExcludedWhenOptEadNotUploaded() {
+        VisaStatus stemOptVisa = buildStemOptVisa("200", employee2);
+
+        when(onboardingApplicationRepository.findByStatus(ApplicationStatus.PENDING))
+                .thenReturn(List.of());
+        when(visaStatusRepository.findByVisaTypeAndActiveFlagTrue(VisaType.F1_OPT_STEM))
+                .thenReturn(List.of(stemOptVisa));
+        when(personalDocumentRepository.existsByEmployeeIdAndApplicationTypeAndDocumentType(
+                "20", "VISA_STEM_OPT", DocumentType.OPT_EAD)).thenReturn(false);
+
+        var result = service.getApplicationTrackingItems();
+
+        assertThat(result).isEmpty();
     }
 }

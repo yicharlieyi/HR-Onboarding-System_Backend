@@ -181,6 +181,18 @@ class DocumentServiceImplTest {
     }
 
     @Test
+    void getDocumentsByEmployeeId_ownerCanAccessOwnDocuments() {
+        when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
+        when(personalDocumentRepository.findByEmployeeIdOrderByCreatedAtDesc(EMPLOYEE_ID))
+                .thenReturn(List.of(document));
+
+        var result = service.getDocumentsByEmployeeId(EMPLOYEE_ID);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).id()).isEqualTo(DOC_ID);
+    }
+
+    @Test
     void getDocumentsByEmployeeId_throwsWhenNonOwnerNonHrRequests() {
         Employee other = buildOtherEmployee();
         when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(other));
@@ -265,6 +277,17 @@ class DocumentServiceImplTest {
 
         verify(fileStorageService).delete(document.getS3Key());
         verify(personalDocumentRepository).delete(document);
+    }
+
+    @Test
+    void deleteDocument_throwsForNonOwner() {
+        PersonalDocument otherDoc = buildDocument(buildOtherEmployee());
+        otherDoc.setId(DOC_ID);
+        when(personalDocumentRepository.findById(DOC_ID)).thenReturn(Optional.of(otherDoc));
+        when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
+
+        assertThatThrownBy(() -> service.deleteDocument(DOC_ID))
+                .isInstanceOf(UnauthorizedActionException.class);
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────

@@ -324,6 +324,45 @@ class VisaStatusServiceImplTest {
                 .hasMessageContaining("APPROVED or REJECTED");
     }
 
+    // ── getMyStemOptProgress ─────────────────────────────────────────────────
+
+    @Test
+    void getMyStemOptProgress_delegatesToStemOptProgress() {
+        when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
+        when(employeeRepository.existsById(EMPLOYEE_ID)).thenReturn(true);
+        when(personalDocumentRepository.findByEmployeeIdAndApplicationTypeOrderByCreatedAtDesc(
+                EMPLOYEE_ID, STEM_OPT_TYPE)).thenReturn(List.of());
+        when(visaStatusRepository.findByEmployeeIdAndActiveFlagTrue(EMPLOYEE_ID))
+                .thenReturn(Optional.of(stemOptVisa));
+
+        var result = service.getMyStemOptProgress();
+
+        assertThat(result).isNotNull();
+        assertThat(result.currentStep()).isNull();
+        assertThat(result.canDownloadI983()).isTrue();
+    }
+
+    // ── uploadStemOptDocument (OPT_RECEIPT) ──────────────────────────────────
+
+    @Test
+    void uploadStemOptDocument_optReceipt_publishesWorkflowEvent() {
+        MockMultipartFile file = new MockMultipartFile("file", "receipt.pdf", "application/pdf", new byte[10]);
+        when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
+        when(visaStatusRepository.findByEmployeeIdAndActiveFlagTrue(EMPLOYEE_ID))
+                .thenReturn(Optional.of(stemOptVisa));
+        when(personalDocumentRepository.existsByEmployeeIdAndApplicationTypeAndDocumentType(
+                EMPLOYEE_ID, STEM_OPT_TYPE, DocumentType.I_20)).thenReturn(true);
+        when(fileStorageService.upload(any(), anyString())).thenReturn("visa/stem-opt/10/uuid-receipt.pdf");
+        when(personalDocumentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(visaStatusRepository.save(stemOptVisa)).thenReturn(stemOptVisa);
+
+        service.uploadStemOptDocument(StemOptStep.OPT_RECEIPT, file, null, null);
+
+        ArgumentCaptor<VisaWorkflowEvent> captor = ArgumentCaptor.forClass(VisaWorkflowEvent.class);
+        verify(employeeEventPublisher).publishVisaWorkflowEvent(captor.capture());
+        assertThat(captor.getValue().eventType()).isEqualTo("OPT_RECEIPT_UPLOADED");
+    }
+
     // ── listAllVisaStatuses ───────────────────────────────────────────────────
 
     @Test
