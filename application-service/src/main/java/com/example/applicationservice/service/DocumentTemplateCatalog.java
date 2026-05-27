@@ -15,7 +15,7 @@ public final class DocumentTemplateCatalog {
                     "W4",
                     "W-4 Form",
                     1,
-                    "/fw4.pdf",
+                    "templates/onboarding//fw4.pdf",
                     "Required onboarding tax form"
             ),
             new TemplateSpec(
@@ -23,7 +23,7 @@ public final class DocumentTemplateCatalog {
                     "I9",
                     "I-9 Form",
                     1,
-                    "/i9.pdf",
+                    "templates/onboarding//i9.pdf",
                     "Required employment eligibility verification form"
             ),
             new TemplateSpec(
@@ -31,7 +31,7 @@ public final class DocumentTemplateCatalog {
                     "COMPANY_POLICY",
                     "Company Policy Agreement",
                     1,
-                    "/company-policy.pdf",
+                    "templates/onboarding//company-policy.pdf",
                     "Required company policy agreement"
             ),
             new TemplateSpec(
@@ -39,7 +39,7 @@ public final class DocumentTemplateCatalog {
                     "DIRECT_DEPOSIT",
                     "Direct Deposit Form",
                     0,
-                    "/direct-deposit.pdf",
+                    "templates/onboarding//direct-deposit.pdf",
                     "Direct deposit form"
             )
     );
@@ -50,7 +50,7 @@ public final class DocumentTemplateCatalog {
                     "I_983",
                     "I-983 Form",
                     1,
-                    "/i983.pdf",
+                    "templates/opt-stem/i983.pdf",
                     "Required OPT STEM training plan template"
             )
     );
