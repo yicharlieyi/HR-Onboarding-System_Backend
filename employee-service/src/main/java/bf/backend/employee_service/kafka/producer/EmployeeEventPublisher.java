@@ -1,5 +1,6 @@
 package bf.backend.employee_service.kafka.producer;
 
+import bf.backend.employee_service.kafka.event.EmailEvent;
 import bf.backend.employee_service.kafka.event.NotificationEvent;
 import bf.backend.employee_service.kafka.event.VisaWorkflowEvent;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ public class EmployeeEventPublisher {
 
     private static final String VISA_TOPIC = "visa-workflow-events";
     private static final String NOTIFICATION_TOPIC = "notification-events";
+    private static final String EMAIL_TOPIC = "email-topic";
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
@@ -27,6 +29,21 @@ public class EmployeeEventPublisher {
                     } else {
                         log.debug("Published VisaWorkflowEvent [{}] employeeId={} -> {}:{} offset={}",
                                 event.eventType(), event.userId(),
+                                result.getRecordMetadata().topic(),
+                                result.getRecordMetadata().partition(),
+                                result.getRecordMetadata().offset());
+                    }
+                });
+    }
+
+    public void publishEmailEvent(EmailEvent event) {
+        kafkaTemplate.send(EMAIL_TOPIC, event.to(), event)
+                .whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to publish EmailEvent to={}: {}", event.to(), ex.getMessage());
+                    } else {
+                        log.debug("Published EmailEvent to={} -> {}:{} offset={}",
+                                event.to(),
                                 result.getRecordMetadata().topic(),
                                 result.getRecordMetadata().partition(),
                                 result.getRecordMetadata().offset());

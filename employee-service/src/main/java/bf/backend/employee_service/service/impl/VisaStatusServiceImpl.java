@@ -13,7 +13,7 @@ import bf.backend.employee_service.dto.response.VisaStatusResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
-import bf.backend.employee_service.kafka.event.NotificationEvent;
+import bf.backend.employee_service.kafka.event.EmailEvent;
 import bf.backend.employee_service.kafka.event.VisaWorkflowEvent;
 import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.mapper.DocumentMapper;
@@ -152,17 +152,12 @@ public class VisaStatusServiceImpl implements VisaStatusService {
         }
 
         String nextStepName = step.next() != null ? step.next().name() : "AWAITING_HR_REVIEW";
-        employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
-                employee.getUserId(),
+        String employeeName = employee.getFirstName() + " " + employee.getLastName();
+        employeeEventPublisher.publishEmailEvent(new EmailEvent(
                 employee.getEmail(),
-                "STEM_OPT_STEP_NEXT",
-                "OPT STEM: " + step.name() + " received — next: " + nextStepName,
-                Map.of(
-                        "employeeName", employee.getFirstName() + " " + employee.getLastName(),
-                        "completedStep", step.name(),
-                        "nextStep", nextStepName
-                ),
-                System.currentTimeMillis()
+                "OPT STEM: " + step.name() + " received — next step: " + nextStepName,
+                "Dear " + employeeName + ",\n\nWe have received your " + step.name() + " document.\n"
+                        + "Your next step is: " + nextStepName + ".\n\nPlease log in to continue."
         ));
 
         return VisaStatusMapper.toResponse(visaStatusRepository.save(activeVisa));
@@ -244,19 +239,15 @@ public class VisaStatusServiceImpl implements VisaStatusService {
                     Map.of("visaStatusId", visaStatusId, "hrFeedback", feedback)
             ));
 
-            employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
-                    emp.getUserId(),
-                    emp.getEmail(),
-                    approved ? "STEM_OPT_APPROVED" : "STEM_OPT_REJECTED",
-                    approved
-                            ? "Your OPT STEM application has been approved"
-                            : "Your OPT STEM application has been rejected",
-                    Map.of(
-                            "employeeName", emp.getFirstName() + " " + emp.getLastName(),
-                            "hrFeedback", feedback
-                    ),
-                    System.currentTimeMillis()
-            ));
+            String empName = emp.getFirstName() + " " + emp.getLastName();
+            String subject = approved
+                    ? "Your OPT STEM application has been approved"
+                    : "Your OPT STEM application has been rejected";
+            String body = approved
+                    ? "Dear " + empName + ",\n\nYour OPT STEM application has been approved."
+                    : "Dear " + empName + ",\n\nYour OPT STEM application has been rejected."
+                            + (feedback.isEmpty() ? "" : "\n\nHR Feedback: " + feedback);
+            employeeEventPublisher.publishEmailEvent(new EmailEvent(emp.getEmail(), subject, body));
         }
 
         return VisaStatusMapper.toResponse(saved);
