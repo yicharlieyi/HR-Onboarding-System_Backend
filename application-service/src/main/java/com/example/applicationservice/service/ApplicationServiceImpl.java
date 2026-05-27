@@ -211,53 +211,22 @@ public class ApplicationServiceImpl implements ApplicationService {
             return;
         }
 
-        List<DigitalDocument> documents = List.of(
-                buildOnboardingDocument(
-                        application,
-                        "W4",
-                        "W-4 Form",
-                        1,
-                        "Required onboarding tax form"
-                ),
-                buildOnboardingDocument(
-                        application,
-                        "I9",
-                        "I-9 Form",
-                        1,
-                        "Required employment eligibility verification form"
-                ),
-                buildOnboardingDocument(
-                        application,
-                        "COMPANY_POLICY",
-                        "Company Policy Agreement",
-                        1,
-                        "Required company policy agreement"
-                ),
-                buildOnboardingDocument(
-                        application,
-                        "DIRECT_DEPOSIT",
-                        "Direct Deposit Form",
-                        0,
-                        "Direct deposit form"
-                )
-        );
-
-
+        List<DigitalDocument> documents = DocumentTemplateCatalog.forApplicationType(application.getApplicationType())
+                .stream()
+                .map(template -> buildOnboardingDocument(application, template))
+                .toList();
         documentRepository.saveAll(documents);
     }
 
     private DigitalDocument buildOnboardingDocument(ApplicationWorkFlow application,
-                                                    String type,
-                                                    String title,
-                                                    Integer isRequired,
-                                                    String description) {
+                                                    DocumentTemplateCatalog.TemplateSpec template) {
         return DigitalDocument.builder()
                 .applicationWorkFlow(application)
-                .type(type)
-                .isRequired(isRequired)
+                .type(template.type())
+                .isRequired(template.isRequired())
                 .path("")
-                .title(title)
-                .description(description)
+                .title(template.title())
+                .description(template.description())
                 .build();
     }
 

@@ -1,6 +1,7 @@
 package com.example.applicationservice.service;
 
 import com.example.applicationservice.domain.ApplicationWorkFlow;
+import com.example.applicationservice.domain.DigitalDocument;
 import com.example.applicationservice.dto.request.AdvanceWorkflowRequest;
 import com.example.applicationservice.dto.request.ApplicationRequest;
 import com.example.applicationservice.dto.request.ApplicationReviewRequest;
@@ -65,6 +66,29 @@ class ApplicationServiceImplTest {
 
         verify(applicationRepository).save(any(ApplicationWorkFlow.class));
         verify(documentRepository).saveAll(anyList());
+    }
+
+    @Test
+    void createApplication_seedsOnboardingDocumentsFromTemplateCatalog() {
+        ApplicationRequest request = ApplicationRequest.builder()
+                .employeeId(1L)
+                .applicationType("ONBOARDING")
+                .build();
+        ApplicationWorkFlow savedApplication = application(10, 1L, "Open", "ONBOARDING");
+
+        when(applicationRepository.findByEmployeeIdAndApplicationType(1L, "ONBOARDING"))
+                .thenReturn(Optional.empty());
+        when(applicationRepository.save(any(ApplicationWorkFlow.class))).thenReturn(savedApplication);
+
+        applicationService.createApplication(request);
+
+        ArgumentCaptor<List<DigitalDocument>> captor = ArgumentCaptor.forClass(List.class);
+        verify(documentRepository).saveAll(captor.capture());
+        List<DigitalDocument> documents = captor.getValue();
+        assertThat(documents).extracting(DigitalDocument::getType)
+                .containsExactly("W4", "I9", "COMPANY_POLICY", "DIRECT_DEPOSIT");
+        assertThat(documents).extracting(DigitalDocument::getPath).containsOnly("");
+        assertThat(documents).extracting(DigitalDocument::getApplicationWorkFlow).containsOnly(savedApplication);
     }
 
     @Test
