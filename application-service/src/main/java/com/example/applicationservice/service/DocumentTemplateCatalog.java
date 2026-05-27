@@ -39,7 +39,7 @@ public final class DocumentTemplateCatalog {
                     "DIRECT_DEPOSIT",
                     "Direct Deposit Form",
                     0,
-                    "templates/onboarding//direct-deposit.pdf",
+                    "templates/onboarding/direct-deposit.pdf",
                     "Direct deposit form"
             )
     );
