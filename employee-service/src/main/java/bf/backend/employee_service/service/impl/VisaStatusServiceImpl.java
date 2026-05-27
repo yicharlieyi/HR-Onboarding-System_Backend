@@ -186,6 +186,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
                             : 0L;
 
                     return new VisaSummaryResponse(
+                            vs.getId(),
                             emp.getId(),
                             emp.getFirstName(),
                             emp.getLastName(),

@@ -9,7 +9,7 @@ import java.util.List;
 
 @Builder
 public class AuthUserDetail implements UserDetails {
-
+    private Long userId;
     private String username;
     private String password;
     private boolean accountNonExpired;
@@ -21,6 +21,10 @@ public class AuthUserDetail implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return this.authorities;
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     @Override

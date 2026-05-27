@@ -10,9 +10,13 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/employee/profile")
@@ -131,6 +135,18 @@ public class EmployeeProfileController {
             @PathVariable String id,
             @RequestBody @Valid UpdateContactRequest req) {
         return ResponseEntity.ok(employeeProfileService.updateContact(id, req));
+    }
+
+    @PostMapping(value = "/{id}/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Upload or replace the employee's avatar image (JPG, PNG; max 5 MB)")
+    @ApiResponse(responseCode = "200", description = "Avatar uploaded; presigned URL returned")
+    @ApiResponse(responseCode = "403", description = "Not the profile owner and not HR")
+    @ApiResponse(responseCode = "404", description = "Employee not found")
+    public ResponseEntity<Map<String, String>> uploadAvatar(
+            @PathVariable String id,
+            @RequestParam MultipartFile file) {
+        String presignedUrl = employeeProfileService.uploadAvatar(id, file);
+        return ResponseEntity.ok(Map.of("url", presignedUrl));
     }
 
     @PutMapping("/{id}/employment")

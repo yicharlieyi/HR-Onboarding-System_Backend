@@ -54,7 +54,7 @@ class DocumentServiceImplTest {
         when(applicationRepository.findById(application.getId())).thenReturn(Optional.of(application));
         when(documentRepository.save(any(DigitalDocument.class))).thenReturn(savedDocument);
 
-        DocumentResponse response = documentService.uploadDocument(request);
+        DocumentResponse response = documentService.createDocumentMetadata(request);
 
         assertThat(response.getId()).isEqualTo(20);
         assertThat(response.getApplicationId()).isEqualTo(10);
@@ -78,7 +78,7 @@ class DocumentServiceImplTest {
 
         when(applicationRepository.findById(99)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> documentService.uploadDocument(request))
+        assertThatThrownBy(() -> documentService.createDocumentMetadata(request))
                 .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessageContaining("Application not found");
     }

@@ -3,6 +3,7 @@ package bf.backend.employee_service.service;
 import bf.backend.employee_service.dto.request.*;
 import bf.backend.employee_service.dto.response.EmployeeFullProfileResponse;
 import bf.backend.employee_service.dto.response.EmployeeProfileResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface EmployeeProfileService {
 
@@ -27,4 +28,6 @@ public interface EmployeeProfileService {
     EmployeeProfileResponse deleteContactById(String employeeId, String contactId);
 
     EmployeeProfileResponse updateEmployment(String employeeId, UpdateEmploymentRequest req);
+
+    String uploadAvatar(String employeeId, MultipartFile file);
 }
