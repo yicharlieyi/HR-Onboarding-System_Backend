@@ -13,7 +13,7 @@ import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
-import bf.backend.employee_service.kafka.event.NotificationEvent;
+import bf.backend.employee_service.kafka.event.EmailEvent;
 import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.mapper.*;
 import bf.backend.employee_service.repository.*;
@@ -27,7 +27,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -322,19 +321,18 @@ public class OnboardingServiceImpl implements OnboardingService {
         if (employee == null) return;
 
         boolean approved = application.getStatus() == ApplicationStatus.APPROVED;
+        String employeeName = employee.getFirstName() + " " + employee.getLastName();
+        String hrFeedback = Objects.requireNonNullElse(application.getHrFeedback(), "");
 
-        employeeEventPublisher.publishNotificationEvent(new NotificationEvent(
-                employee.getUserId(),
-                employee.getEmail(),
-                approved ? "ONBOARDING_APPROVED" : "ONBOARDING_REJECTED",
-                approved
-                        ? "Your onboarding application has been approved"
-                        : "Your onboarding application requires updates",
-                Map.of(
-                        "employeeName", employee.getFirstName() + " " + employee.getLastName(),
-                        "hrFeedback", Objects.requireNonNullElse(application.getHrFeedback(), "")
-                ),
-                System.currentTimeMillis()
-        ));
+        String subject = approved
+                ? "Your onboarding application has been approved"
+                : "Your onboarding application requires updates";
+        String body = approved
+                ? "Dear " + employeeName + ",\n\nYour onboarding application has been approved. Welcome aboard!"
+                : "Dear " + employeeName + ",\n\nYour onboarding application requires updates."
+                        + (hrFeedback.isEmpty() ? "" : "\n\nHR Feedback: " + hrFeedback)
+                        + "\n\nPlease log in to review your application and resubmit.";
+
+        employeeEventPublisher.publishEmailEvent(new EmailEvent(employee.getEmail(), subject, body));
     }
 }
