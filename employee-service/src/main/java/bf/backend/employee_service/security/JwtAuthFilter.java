@@ -46,6 +46,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     .getBody();
 
             Long userId = ((Number) claims.get("userId")).longValue();
+            String email = (String) claims.get("email");
 
             @SuppressWarnings("unchecked")
             List<Map<String, String>> roleMaps = (List<Map<String, String>>) claims.get("roles");
@@ -54,7 +55,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     .collect(Collectors.toList());
 
             UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(userId, null, authorities);
+                    new UsernamePasswordAuthenticationToken(userId, email, authorities);
             SecurityContextHolder.getContext().setAuthentication(auth);
 
         } catch (ExpiredJwtException e) {

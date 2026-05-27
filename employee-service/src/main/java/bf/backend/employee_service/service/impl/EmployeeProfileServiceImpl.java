@@ -14,10 +14,13 @@ import bf.backend.employee_service.repository.PersonalDocumentRepository;
 import bf.backend.employee_service.repository.EmployeeRepository;
 import bf.backend.employee_service.repository.VisaStatusRepository;
 import bf.backend.employee_service.service.EmployeeProfileService;
+import bf.backend.employee_service.service.FileStorageService;
 import bf.backend.employee_service.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -28,6 +31,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     private final VisaStatusRepository visaStatusRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
     private final OnboardingApplicationRepository onboardingApplicationRepository;
+    private final FileStorageService fileStorageService;
 
     @Override
     public EmployeeProfileResponse getMyProfile() {
@@ -56,11 +60,29 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         Employee employee = findById(employeeId);
         checkAccess(employee);
         employee.setEmail(req.email());
+        employee.setPersonalEmail(req.personalEmail());
         employee.setCellPhone(req.cellPhone());
         employee.setAlternatePhone(req.alternatePhone());
+        employee.setWorkPhone(req.workPhone());
         employee.setGender(req.gender());
         employee.setDateOfBirth(req.dateOfBirth());
         return buildProfileResponse(employeeRepository.save(employee));
+    }
+
+    @Override
+    public String uploadAvatar(String employeeId, MultipartFile file) {
+        Employee employee = findById(employeeId);
+        checkAccess(employee);
+
+        String oldAvatar = employee.getAvatarUrl();
+        if (oldAvatar != null && isS3Key(oldAvatar)) {
+            fileStorageService.delete(oldAvatar);
+        }
+
+        String s3Key = fileStorageService.upload(file, "avatars/" + employeeId);
+        employee.setAvatarUrl(s3Key);
+        employeeRepository.save(employee);
+        return fileStorageService.generatePresignedDownloadUrl(s3Key, Duration.ofHours(1));
     }
 
     @Override
@@ -199,6 +221,17 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         }
     }
 
+    private String resolveAvatarUrl(String avatarUrl) {
+        if (avatarUrl != null && isS3Key(avatarUrl)) {
+            return fileStorageService.generatePresignedDownloadUrl(avatarUrl, Duration.ofHours(1));
+        }
+        return avatarUrl;
+    }
+
+    private static boolean isS3Key(String value) {
+        return !value.startsWith("/") && !value.startsWith("http");
+    }
+
     private EmployeeProfileResponse buildProfileResponse(Employee employee) {
         List<VisaStatus> visaStatuses = visaStatusRepository
                 .findByEmployeeIdOrderByLastModificationDateDesc(employee.getId());
@@ -207,7 +240,8 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         List<OnboardingApplication> applications = onboardingApplicationRepository
                 .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
                 .map(List::of).orElse(List.of());
-        return EmployeeMapper.toProfileResponse(employee, visaStatuses, documents, applications);
+        return EmployeeMapper.toProfileResponse(
+                employee, resolveAvatarUrl(employee.getAvatarUrl()), visaStatuses, documents, applications);
     }
 
     private EmployeeFullProfileResponse buildFullProfileResponse(Employee employee) {
@@ -218,6 +252,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         List<OnboardingApplication> applications = onboardingApplicationRepository
                 .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
                 .map(List::of).orElse(List.of());
-        return EmployeeMapper.toFullProfileResponse(employee, visaStatuses, documents, applications);
+        return EmployeeMapper.toFullProfileResponse(
+                employee, resolveAvatarUrl(employee.getAvatarUrl()), visaStatuses, documents, applications);
     }
 }

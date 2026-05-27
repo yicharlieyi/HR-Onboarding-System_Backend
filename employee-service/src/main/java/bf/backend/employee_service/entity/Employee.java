@@ -38,6 +38,8 @@ public class Employee {
 
     private String cellPhone;
     private String alternatePhone;
+    private String workPhone;
+    private String personalEmail;
     private Gender gender;
 
     private String ssn;

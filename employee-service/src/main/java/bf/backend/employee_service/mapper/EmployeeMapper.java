@@ -6,7 +6,6 @@ import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.util.SsnUtils;
 
 import java.util.List;
-import java.util.Optional;
 
 public final class EmployeeMapper {
 
@@ -14,6 +13,7 @@ public final class EmployeeMapper {
 
     public static EmployeeProfileResponse toProfileResponse(
             Employee e,
+            String resolvedAvatarUrl,
             List<VisaStatus> visaStatuses,
             List<PersonalDocument> documents,
             List<OnboardingApplication> applications) {
@@ -25,12 +25,14 @@ public final class EmployeeMapper {
                 e.getMiddleName(),
                 e.getPreferredName(),
                 e.getEmail(),
+                e.getPersonalEmail(),
                 e.getCellPhone(),
                 e.getAlternatePhone(),
+                e.getWorkPhone(),
                 e.getGender(),
                 SsnUtils.maskSsn(e.getSsn()),
                 e.getDateOfBirth(),
-                e.getAvatarUrl(),
+                resolvedAvatarUrl,
                 e.getCitizenshipStatus(),
                 e.getDriverLicense(),
                 e.getDriverLicenseExpiration(),
@@ -48,6 +50,7 @@ public final class EmployeeMapper {
 
     public static EmployeeFullProfileResponse toFullProfileResponse(
             Employee e,
+            String resolvedAvatarUrl,
             List<VisaStatus> visaStatuses,
             List<PersonalDocument> documents,
             List<OnboardingApplication> applications) {
@@ -59,12 +62,14 @@ public final class EmployeeMapper {
                 e.getMiddleName(),
                 e.getPreferredName(),
                 e.getEmail(),
+                e.getPersonalEmail(),
                 e.getCellPhone(),
                 e.getAlternatePhone(),
+                e.getWorkPhone(),
                 e.getGender(),
                 e.getSsn(),
                 e.getDateOfBirth(),
-                e.getAvatarUrl(),
+                resolvedAvatarUrl,
                 e.getCitizenshipStatus(),
                 e.getDriverLicense(),
                 e.getDriverLicenseExpiration(),
@@ -99,6 +104,7 @@ public final class EmployeeMapper {
 
     public static HrOnboardingProfileResponse toHrOnboardingProfile(
             Employee e,
+            String resolvedAvatarUrl,
             VisaStatus activeVisa,
             List<PersonalDocument> documents,
             OnboardingApplication application) {
@@ -122,12 +128,14 @@ public final class EmployeeMapper {
                 e.getMiddleName(),
                 e.getPreferredName(),
                 e.getEmail(),
+                e.getPersonalEmail(),
                 e.getCellPhone(),
                 e.getAlternatePhone(),
+                e.getWorkPhone(),
                 e.getGender(),
                 e.getSsn(),
                 e.getDateOfBirth(),
-                e.getAvatarUrl(),
+                resolvedAvatarUrl,
                 e.getCitizenshipStatus(),
                 e.getDriverLicense(),
                 e.getDriverLicenseExpiration(),

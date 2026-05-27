@@ -9,8 +9,10 @@ import java.time.LocalDate;
 
 public record UpdatePersonalRequest(
         @NotBlank @Email String email,
+        @Email String personalEmail,
         @Pattern(regexp = "\\+?\\d{10,15}") String cellPhone,
         @Pattern(regexp = "\\+?\\d{10,15}") String alternatePhone,
+        @Pattern(regexp = "\\+?\\d{10,15}") String workPhone,
         Gender gender,
         LocalDate dateOfBirth
 ) {}
