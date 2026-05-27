@@ -220,6 +220,23 @@ class DocumentServiceImplTest {
     // ── addHrComment ─────────────────────────────────────────────────────────
 
     @Test
+    void getTemplatePresignedUrl_returnsUrlForTemplateKey() {
+        when(fileStorageService.generatePresignedDownloadUrl(eq("templates/onboarding/fw4.pdf"), any(Duration.class)))
+                .thenReturn("https://s3.amazonaws.com/template-presigned");
+
+        String url = service.getTemplatePresignedUrl("/templates/onboarding/fw4.pdf");
+
+        assertThat(url).startsWith("https://");
+    }
+
+    @Test
+    void getTemplatePresignedUrl_rejectsNonTemplateKey() {
+        assertThatThrownBy(() -> service.getTemplatePresignedUrl("documents/10/file.pdf"))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("Invalid template key");
+    }
+
+    @Test
     void addHrComment_updatesComment() {
         when(personalDocumentRepository.findById(DOC_ID)).thenReturn(Optional.of(document));
         when(personalDocumentRepository.save(document)).thenReturn(document);

@@ -81,6 +81,15 @@ public class DocumentController {
         return ResponseEntity.ok(Map.of("url", documentService.getPresignedUrl(documentId)));
     }
 
+    @GetMapping("/template-preview-url")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
+    @Operation(summary = "Get a 15-minute presigned S3 URL for a template document")
+    @ApiResponse(responseCode = "200", description = "Presigned template URL returned")
+    @ApiResponse(responseCode = "400", description = "Invalid template key")
+    public ResponseEntity<Map<String, String>> getTemplatePresignedUrl(@RequestParam String key) {
+        return ResponseEntity.ok(Map.of("url", documentService.getTemplatePresignedUrl(key)));
+    }
+
     @PostMapping("/{documentId}/hr-comment")
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Add or replace HR comment on a document — HR only")
