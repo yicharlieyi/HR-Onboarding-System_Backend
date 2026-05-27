@@ -1,6 +1,7 @@
 package bf.backend.employee_service.service.impl;
 
 import bf.backend.employee_service.dto.request.DocumentUploadMetadata;
+import bf.backend.employee_service.dto.request.ApplicationDocumentMetadataRequest;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.UnauthorizedActionException;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
@@ -66,7 +68,7 @@ class DocumentServiceImplTest {
     void uploadDocument_savesAndReturnsResponse() {
         MockMultipartFile file = new MockMultipartFile(
                 "file", "resume.pdf", "application/pdf", new byte[100]);
-        var meta = new DocumentUploadMetadata(1, "Resume", null, DocumentType.OTHER, null);
+        var meta = new DocumentUploadMetadata(1, "Resume", "Employee upload note", DocumentType.OTHER, null);
         when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
         when(fileStorageService.upload(any(), anyString())).thenReturn("documents/10/uuid-resume.pdf");
         when(personalDocumentRepository.save(any())).thenAnswer(inv -> {
@@ -78,7 +80,14 @@ class DocumentServiceImplTest {
         var result = service.uploadDocument(file, meta);
 
         assertThat(result.id()).isEqualTo(DOC_ID);
+        assertThat(result.comment()).isEqualTo("Employee upload note");
         verify(fileStorageService).upload(file, "documents/10");
+
+        ArgumentCaptor<ApplicationDocumentMetadataRequest> captor =
+                ArgumentCaptor.forClass(ApplicationDocumentMetadataRequest.class);
+        verify(applicationServiceClient).createDocumentMetadata(captor.capture());
+        assertThat(captor.getValue().getDescription()).isNull();
+        assertThat(captor.getValue().getSourceDocumentId()).isEqualTo(DOC_ID);
     }
 
     @Test

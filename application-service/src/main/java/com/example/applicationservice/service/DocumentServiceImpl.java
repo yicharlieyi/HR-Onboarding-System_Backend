@@ -46,7 +46,9 @@ public class DocumentServiceImpl implements DocumentService {
         document.setIsRequired(request.getIsRequired());
         document.setPath(request.getPath());
         document.setSourceDocumentId(request.getSourceDocumentId());
-        document.setDescription(request.getDescription());
+        if (request.getDescription() != null && !request.getDescription().isBlank()) {
+            document.setDescription(request.getDescription());
+        }
         document.setTitle(request.getTitle());
 
         return toDocumentResponse(documentRepository.save(document));

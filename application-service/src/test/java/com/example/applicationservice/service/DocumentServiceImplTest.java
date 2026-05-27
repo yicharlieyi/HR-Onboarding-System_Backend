@@ -92,6 +92,33 @@ class DocumentServiceImplTest {
     }
 
     @Test
+    void uploadDocument_preservesExistingDescriptionWhenRequestDescriptionIsBlank() {
+        ApplicationWorkFlow application = application(10);
+        DigitalDocument existingDocument = document(20, application, "W4", 1);
+        existingDocument.setDescription("Required onboarding tax form");
+        DocumentUploadRequest request = DocumentUploadRequest.builder()
+                .applicationId(application.getId())
+                .type("W4")
+                .isRequired(1)
+                .path("s3://bucket/w4.pdf")
+                .sourceDocumentId("personal-doc-123")
+                .title("W-4 Form")
+                .description(" ")
+                .build();
+
+        when(applicationRepository.findById(application.getId())).thenReturn(Optional.of(application));
+        when(documentRepository.findFirstByApplicationWorkFlowIdAndType(application.getId(), "W4"))
+                .thenReturn(Optional.of(existingDocument));
+        when(documentRepository.save(any(DigitalDocument.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        DocumentResponse response = documentService.createDocumentMetadata(request);
+
+        assertThat(response.getDescription()).isEqualTo("Required onboarding tax form");
+        assertThat(existingDocument.getPath()).isEqualTo("s3://bucket/w4.pdf");
+        assertThat(existingDocument.getSourceDocumentId()).isEqualTo("personal-doc-123");
+    }
+
+    @Test
     void getDocumentById_returnsDocument() {
         ApplicationWorkFlow application = application(10);
         DigitalDocument document = document(20, application, "DRIVER_LICENSE", 1);

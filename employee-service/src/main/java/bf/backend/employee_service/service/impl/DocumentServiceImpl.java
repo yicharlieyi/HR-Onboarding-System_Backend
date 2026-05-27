@@ -54,7 +54,6 @@ public class DocumentServiceImpl implements DocumentService {
                             .path(s3Key)
                             .sourceDocumentId(saved.getId())
                             .title(meta.title())
-                            .description(meta.comment())
                             .build()
             );
         } catch (Exception e) {
