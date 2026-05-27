@@ -12,8 +12,8 @@ import java.util.List;
 @Getter
 public class AuthUserDetail implements UserDetails {
     private Long id;
-    private String username;
     private String email;
+    private String username;
     private String password;
     private boolean accountNonExpired;
     private boolean accountNonLocked;
