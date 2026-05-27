@@ -133,6 +133,7 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
 
         return AuthUserDetail.builder()
                 .id(user.getId().longValue())
+                .email(user.getEmail())
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .password(user.getPassword())
@@ -170,6 +171,8 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         return AuthResponse.builder()
                 .token(token)
                 .username(user.getUsername())
+                .userId(userDetail.getId())
+                .email(userDetail.getEmail())
                 .role(userDetail.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.joining(",")))

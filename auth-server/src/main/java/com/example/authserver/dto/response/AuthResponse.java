@@ -10,5 +10,7 @@ import lombok.*;
 public class AuthResponse {
     private String token;
     private String username;
+    private Long userId;
+    private String email;
     private String role;
 }
