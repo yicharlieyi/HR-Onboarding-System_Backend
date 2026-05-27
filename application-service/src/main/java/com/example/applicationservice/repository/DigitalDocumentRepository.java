@@ -4,21 +4,21 @@ import com.example.applicationservice.domain.DigitalDocument;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DigitalDocumentRepository extends JpaRepository<DigitalDocument, Integer> {
-    // Employee + HR: get all documents by applicationId ordered by id desc
+
     List<DigitalDocument> findByApplicationWorkFlowId(Integer applicationId);
 
     // Employee + HR: get documents by applicationId and type
     List<DigitalDocument> findByApplicationWorkFlowIdAndType(Integer applicationId, String type);
 
-    // Employee + HR: get documents by employee auth userId and application type
+    Optional<DigitalDocument> findFirstByApplicationWorkFlowIdAndType(Integer applicationId, String type);
+
     List<DigitalDocument> findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(
             Long employeeId, String applicationType);
 
-    // Onboarding: check all required documents uploaded before submission
     List<DigitalDocument> findByApplicationWorkFlowIdAndIsRequired(Integer applicationId, Integer isRequired);
 
-    // HR: Visa Status Management - get all documents of a specific type
     List<DigitalDocument> findByType(String type);
 }

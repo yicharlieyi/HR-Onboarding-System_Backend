@@ -37,11 +37,17 @@
       </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
-    <data-source source="LOCAL" name="beaconfire" uuid="152e85b1-f9f9-4825-8f9b-1f360e263c22">
+    <data-source source="LOCAL" name="beaconfire@beaconfire-db.c3kgy4c20ix9.us-east-2.rds.amazonaws.com" uuid="9e0519f5-8bfd-4b36-8785-6c89a7036a49">
       <driver-ref>mysql.8</driver-ref>
       <synchronize>true</synchronize>
+      <imported>true</imported>
       <jdbc-driver>com.mysql.cj.jdbc.Driver</jdbc-driver>
-      <jdbc-url>jdbc:mysql://beaconfire-db.c3kgy4c20ix9.us-east-2.rds.amazonaws.com:3306/beaconfire</jdbc-url>
+      <jdbc-url>jdbc:mysql://beaconfire-db.c3kgy4c20ix9.us-east-2.rds.amazonaws.com:3306/beaconfire?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=America/New_York</jdbc-url>
+      <jdbc-additional-properties>
+        <property name="com.intellij.clouds.kubernetes.db.host.port" />
+        <property name="com.intellij.clouds.kubernetes.db.enabled" value="false" />
+        <property name="com.intellij.clouds.kubernetes.db.container.port" />
+      </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
   </component>
