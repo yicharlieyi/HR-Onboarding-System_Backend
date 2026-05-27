@@ -24,6 +24,7 @@ CREATE TABLE digital_document (
     type VARCHAR(50) NOT NULL,
     is_required INT NOT NULL DEFAULT 1,
     path VARCHAR(255) NOT NULL,
+    source_document_id VARCHAR(255),
     description TEXT,
     title VARCHAR(255) NOT NULL,
 	FOREIGN KEY (application_id) REFERENCES application_workflow(id) ON DELETE CASCADE
@@ -41,10 +42,10 @@ INSERT INTO digital_document
 (application_id,type,path, description,title)
 VALUES
 (1,'DRIVER_LICENSE','s3://beaconfire/alice/driver_license.pdf','New Jersey Driver License','Driver License'),
-(1,'WORK_AUTHORIZATION','s3://beaconfire/alice/ead_card.pdf','OPT EAD Card','Employment Authorization'),
+(1,'WORK_AUTH','s3://beaconfire/alice/ead_card.pdf','OPT EAD Card','Employment Authorization'),
 (2,'DRIVER_LICENSE','s3://beaconfire/bob/driver_license.pdf','Driver License','Driver License'),
-(2,'WORK_AUTHORIZATION','s3://beaconfire/bob/h1b.pdf','H1B Approval Notice','H1B Document'),
-(3,'WORK_AUTHORIZATION','s3://beaconfire/charlie/incomplete_ead.pdf','Expired work authorization document','Expired EAD'),
-(4,'I983','s3://beaconfire/charlie/i983.pdf','STEM OPT Training Plan','I-983'),
-(4,'I20','s3://beaconfire/charlie/i20.pdf','Updated I-20 for STEM OPT','I-20');
+(2,'WORK_AUTH','s3://beaconfire/bob/h1b.pdf','H1B Approval Notice','H1B Document'),
+(3,'WORK_AUTH','s3://beaconfire/charlie/incomplete_ead.pdf','Expired work authorization document','Expired EAD'),
+(4,'I_983','s3://beaconfire/charlie/i983.pdf','STEM OPT Training Plan','I-983'),
+(4,'I_20','s3://beaconfire/charlie/i20.pdf','Updated I-20 for STEM OPT','I-20');
 

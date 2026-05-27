@@ -22,6 +22,8 @@ public class ApplicationDocumentMetadataRequest {
     @NotBlank(message = "Path is required")
     private String path;
 
+    private String sourceDocumentId;
+
     @Size(max = 255, message = "Title cannot exceed 255 characters")
     @NotBlank(message = "Title is required")
     private String title;

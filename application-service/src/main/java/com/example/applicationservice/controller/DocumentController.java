@@ -73,7 +73,7 @@ public class DocumentController {
     // Employee + HR: get documents by applicationId and type
     @Operation(
             summary = "Get documents by application ID and type",
-            description = "Returns document metadata for one application filtered by document type, such as WORK_AUTHORIZATION or I20."
+            description = "Returns document metadata for one application filtered by document type, such as WORK_AUTH or I_20."
     )
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @GetMapping("/application/{applicationId}/type/{type}")
