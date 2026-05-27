@@ -1,10 +1,13 @@
 package bf.backend.employee_service.service;
 
-import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
+import bf.backend.employee_service.dto.response.HouseDetailResponse;
+import bf.backend.employee_service.dto.response.HouseResidentResponse;
 
 import java.util.List;
 
 public interface EmployeeHousingService {
 
-    List<EmployeeSummaryResponse> getMyHouseResidents();
+    List<HouseResidentResponse> getMyHouseResidents();
+
+    HouseDetailResponse getMyHouseDetail();
 }
