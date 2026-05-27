@@ -174,8 +174,12 @@ class HrEmployeeServiceImplTest {
         employee2.setPreferredName("Bobby");
         employee2.setCellPhone("222-222-2222");
 
-        HouseInfo house1 = new HouseInfo(1L, "123 Main St", 4, 100L, "Landlord One");
-        HouseInfo house2 = new HouseInfo(2L, "456 Oak Ave", 2, 200L, "Landlord Two");
+        HouseInfo house1 = new HouseInfo(
+                1L, "123 Main St", 4, 100L, "Landlord One",
+                "landlord1@example.com", "555-111-2222");
+        HouseInfo house2 = new HouseInfo(
+                2L, "456 Oak Ave", 2, 200L, "Landlord Two",
+                "landlord2@example.com", "555-333-4444");
 
         when(housingServiceClient.getAllHouses()).thenReturn(List.of(house1, house2));
         when(employeeRepository.findByHouseIdIsNotNull()).thenReturn(List.of(employee1, employee2));
@@ -186,6 +190,8 @@ class HrEmployeeServiceImplTest {
         assertThat(result.get(0).houseId()).isEqualTo(1L);
         assertThat(result.get(0).currentOccupants()).isEqualTo(2);
         assertThat(result.get(0).availableSpots()).isEqualTo(2);
+        assertThat(result.get(0).landlordEmail()).isEqualTo("landlord1@example.com");
+        assertThat(result.get(0).landlordPhone()).isEqualTo("555-111-2222");
         assertThat(result.get(0).residents()).hasSize(2);
         assertThat(result.get(0).residents().get(1).preferredName()).isEqualTo("Bobby");
         assertThat(result.get(1).houseId()).isEqualTo(2L);

@@ -163,14 +163,17 @@ public class HrEmployeeServiceImpl implements HrEmployeeService {
         return allHouses.stream()
                 .map(house -> {
                     int current = occupancyByHouseId.getOrDefault(house.id(), 0L).intValue();
+                    int maxOccupant = house.maxOccupant() == null ? 0 : house.maxOccupant();
                     return new HouseOccupancyResponse(
                             house.id(),
                             house.address(),
                             house.maxOccupant(),
                             current,
-                            house.maxOccupant() - current,
+                            Math.max(maxOccupant - current, 0),
                             house.landlordId(),
-                            house.landlordName()
+                            house.landlordName(),
+                            house.landlordEmail(),
+                            house.landlordPhone()
                     );
                 })
                 .filter(h -> h.availableSpots() > 0)
@@ -199,6 +202,8 @@ public class HrEmployeeServiceImpl implements HrEmployeeService {
                             Math.max(maxOccupant - currentOccupants, 0),
                             house.landlordId(),
                             house.landlordName(),
+                            house.landlordEmail(),
+                            house.landlordPhone(),
                             residents.stream()
                                     .map(this::toHrHouseResidentResponse)
                                     .toList()

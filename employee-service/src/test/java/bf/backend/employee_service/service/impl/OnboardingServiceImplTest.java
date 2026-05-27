@@ -4,7 +4,7 @@ import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
-import bf.backend.employee_service.kafka.event.NotificationEvent;
+import bf.backend.employee_service.kafka.event.EmailEvent;
 import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.repository.EmployeeRepository;
 import bf.backend.employee_service.repository.OnboardingApplicationRepository;
@@ -144,10 +144,10 @@ class OnboardingServiceImplTest {
 
         assertThat(app.getStatus()).isEqualTo(ApplicationStatus.APPROVED);
 
-        ArgumentCaptor<NotificationEvent> captor = ArgumentCaptor.forClass(NotificationEvent.class);
-        verify(employeeEventPublisher).publishNotificationEvent(captor.capture());
-        assertThat(captor.getValue().notificationType()).isEqualTo("ONBOARDING_APPROVED");
-        assertThat(captor.getValue().employeeId()).isEqualTo(USER_ID);
+        ArgumentCaptor<EmailEvent> captor = ArgumentCaptor.forClass(EmailEvent.class);
+        verify(employeeEventPublisher).publishEmailEvent(captor.capture());
+        assertThat(captor.getValue().to()).isEqualTo("alice@example.com");
+        assertThat(captor.getValue().subject()).isEqualTo("Your onboarding application has been approved");
     }
 
     @Test
@@ -164,9 +164,10 @@ class OnboardingServiceImplTest {
 
         assertThat(app.getStatus()).isEqualTo(ApplicationStatus.REJECTED);
 
-        ArgumentCaptor<NotificationEvent> captor = ArgumentCaptor.forClass(NotificationEvent.class);
-        verify(employeeEventPublisher).publishNotificationEvent(captor.capture());
-        assertThat(captor.getValue().notificationType()).isEqualTo("ONBOARDING_REJECTED");
+        ArgumentCaptor<EmailEvent> captor = ArgumentCaptor.forClass(EmailEvent.class);
+        verify(employeeEventPublisher).publishEmailEvent(captor.capture());
+        assertThat(captor.getValue().subject()).isEqualTo("Your onboarding application requires updates");
+        assertThat(captor.getValue().body()).contains("Missing docs");
     }
 
     @Test
