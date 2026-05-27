@@ -15,7 +15,7 @@ public final class DocumentTemplateCatalog {
                     "W4",
                     "W-4 Form",
                     1,
-                    "templates/onboarding//fw4.pdf",
+                    "templates/onboarding/fw4.pdf",
                     "Required onboarding tax form"
             ),
             new TemplateSpec(
@@ -23,7 +23,7 @@ public final class DocumentTemplateCatalog {
                     "I9",
                     "I-9 Form",
                     1,
-                    "templates/onboarding//i9.pdf",
+                    "templates/onboarding/i9.pdf",
                     "Required employment eligibility verification form"
             ),
             new TemplateSpec(
@@ -31,7 +31,7 @@ public final class DocumentTemplateCatalog {
                     "COMPANY_POLICY",
                     "Company Policy Agreement",
                     1,
-                    "templates/onboarding//company-policy.pdf",
+                    "templates/onboarding/company-policy.pdf",
                     "Required company policy agreement"
             ),
             new TemplateSpec(
