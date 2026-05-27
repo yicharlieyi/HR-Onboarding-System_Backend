@@ -7,6 +7,7 @@ import java.util.List;
 public final class DocumentTemplateCatalog {
 
     public static final String ONBOARDING = "ONBOARDING";
+    public static final String OPT_STEM = "OPT_STEM";
 
     private static final List<TemplateSpec> ONBOARDING_TEMPLATES = List.of(
             new TemplateSpec(
@@ -43,12 +44,26 @@ public final class DocumentTemplateCatalog {
             )
     );
 
+    private static final List<TemplateSpec> OPT_STEM_TEMPLATES = List.of(
+            new TemplateSpec(
+                    OPT_STEM,
+                    "I_983",
+                    "I-983 Form",
+                    1,
+                    "/i983.pdf",
+                    "Required OPT STEM training plan template"
+            )
+    );
+
     private DocumentTemplateCatalog() {}
 
     public static List<TemplateSpec> forApplicationType(String applicationType) {
         String normalizedApplicationType = applicationType == null ? null : applicationType.trim();
         if (ONBOARDING.equalsIgnoreCase(normalizedApplicationType)) {
             return ONBOARDING_TEMPLATES;
+        }
+        if (OPT_STEM.equalsIgnoreCase(normalizedApplicationType)) {
+            return OPT_STEM_TEMPLATES;
         }
 
         return List.of();

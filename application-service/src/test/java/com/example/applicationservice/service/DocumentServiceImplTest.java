@@ -205,8 +205,19 @@ class DocumentServiceImplTest {
     }
 
     @Test
-    void getDocumentTemplates_returnsEmptyListForUnsupportedApplicationType() {
+    void getDocumentTemplates_returnsOptStemTemplate() {
         List<DocumentTemplateResponse> response = documentService.getDocumentTemplates("OPT_STEM");
+
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getApplicationType()).isEqualTo("OPT_STEM");
+        assertThat(response.get(0).getType()).isEqualTo("I_983");
+        assertThat(response.get(0).getTitle()).isEqualTo("I-983 Form");
+        assertThat(response.get(0).getPath()).isEqualTo("/i983.pdf");
+    }
+
+    @Test
+    void getDocumentTemplates_returnsEmptyListForUnsupportedApplicationType() {
+        List<DocumentTemplateResponse> response = documentService.getDocumentTemplates("UNKNOWN");
 
         assertThat(response).isEmpty();
     }
