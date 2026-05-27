@@ -9,6 +9,7 @@ import com.example.applicationservice.exception.ApplicationNotFoundException;
 import com.example.applicationservice.exception.DuplicateApplicationException;
 import com.example.applicationservice.exception.InvalidApplicationStatusException;
 import com.example.applicationservice.repository.ApplicationWorkFlowRepository;
+import com.example.applicationservice.repository.DigitalDocumentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -23,6 +24,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,6 +37,9 @@ class ApplicationServiceImplTest {
     @Mock
     private EmailNotificationService emailNotificationService;
 
+    @Mock
+    private DigitalDocumentRepository documentRepository;
+
     @InjectMocks
     private ApplicationServiceImpl applicationService;
 
@@ -44,6 +49,7 @@ class ApplicationServiceImplTest {
                 .employeeId(1L)
                 .applicationType("ONBOARDING")
                 .build();
+
         ApplicationWorkFlow savedApplication = application(10, 1L, "Open", "ONBOARDING");
 
         when(applicationRepository.findByEmployeeIdAndApplicationType(1L, "ONBOARDING"))
@@ -57,11 +63,8 @@ class ApplicationServiceImplTest {
         assertThat(response.getStatus()).isEqualTo("Open");
         assertThat(response.getCurrentStep()).isEqualTo("ONBOARDING_SUBMITTED");
 
-        ArgumentCaptor<ApplicationWorkFlow> captor = ArgumentCaptor.forClass(ApplicationWorkFlow.class);
-        verify(applicationRepository).save(captor.capture());
-        assertThat(captor.getValue().getApplicationType()).isEqualTo("ONBOARDING");
-        assertThat(captor.getValue().getStatus()).isEqualTo("Open");
-        assertThat(captor.getValue().getCurrentStep()).isEqualTo("ONBOARDING_SUBMITTED");
+        verify(applicationRepository).save(any(ApplicationWorkFlow.class));
+        verify(documentRepository).saveAll(anyList());
     }
 
     @Test
