@@ -5,6 +5,8 @@ import bf.backend.employee_service.dto.response.ApplicationTrackingItem;
 import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
 import bf.backend.employee_service.dto.response.HouseInfo;
 import bf.backend.employee_service.dto.response.HouseOccupancyResponse;
+import bf.backend.employee_service.dto.response.HrHouseResidentResponse;
+import bf.backend.employee_service.dto.response.HrHouseSummaryResponse;
 import bf.backend.employee_service.dto.response.PageResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
@@ -173,5 +175,47 @@ public class HrEmployeeServiceImpl implements HrEmployeeService {
                 })
                 .filter(h -> h.availableSpots() > 0)
                 .toList();
+    }
+
+    @Override
+    public List<HrHouseSummaryResponse> getHousingSummary() {
+        List<HouseInfo> allHouses = housingServiceClient.getAllHouses();
+
+        Map<Long, List<Employee>> residentsByHouseId = employeeRepository.findByHouseIdIsNotNull()
+                .stream()
+                .collect(Collectors.groupingBy(Employee::getHouseId));
+
+        return allHouses.stream()
+                .map(house -> {
+                    List<Employee> residents = residentsByHouseId.getOrDefault(house.id(), List.of());
+                    int currentOccupants = residents.size();
+                    int maxOccupant = house.maxOccupant() == null ? 0 : house.maxOccupant();
+
+                    return new HrHouseSummaryResponse(
+                            house.id(),
+                            house.address(),
+                            house.maxOccupant(),
+                            currentOccupants,
+                            Math.max(maxOccupant - currentOccupants, 0),
+                            house.landlordId(),
+                            house.landlordName(),
+                            residents.stream()
+                                    .map(this::toHrHouseResidentResponse)
+                                    .toList()
+                    );
+                })
+                .toList();
+    }
+
+    private HrHouseResidentResponse toHrHouseResidentResponse(Employee employee) {
+        return new HrHouseResidentResponse(
+                employee.getId(),
+                employee.getUserId(),
+                employee.getFirstName(),
+                employee.getLastName(),
+                employee.getPreferredName(),
+                employee.getEmail(),
+                employee.getCellPhone()
+        );
     }
 }

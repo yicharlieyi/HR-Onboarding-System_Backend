@@ -1,5 +1,7 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.client.HousingServiceClient;
+import bf.backend.employee_service.dto.response.HouseInfo;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.repository.EmployeeRepository;
 import bf.backend.employee_service.repository.OnboardingApplicationRepository;
@@ -28,6 +30,7 @@ class HrEmployeeServiceImplTest {
     @Mock private OnboardingApplicationRepository onboardingApplicationRepository;
     @Mock private VisaStatusRepository visaStatusRepository;
     @Mock private PersonalDocumentRepository personalDocumentRepository;
+    @Mock private HousingServiceClient housingServiceClient;
 
     @InjectMocks
     private HrEmployeeServiceImpl service;
@@ -162,6 +165,34 @@ class HrEmployeeServiceImplTest {
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────
+
+    @Test
+    void getHousingSummary_returnsAllHousesWithResidentCountsAndResidents() {
+        employee1.setHouseId(1L);
+        employee1.setCellPhone("111-111-1111");
+        employee2.setHouseId(1L);
+        employee2.setPreferredName("Bobby");
+        employee2.setCellPhone("222-222-2222");
+
+        HouseInfo house1 = new HouseInfo(1L, "123 Main St", 4, 100L, "Landlord One");
+        HouseInfo house2 = new HouseInfo(2L, "456 Oak Ave", 2, 200L, "Landlord Two");
+
+        when(housingServiceClient.getAllHouses()).thenReturn(List.of(house1, house2));
+        when(employeeRepository.findByHouseIdIsNotNull()).thenReturn(List.of(employee1, employee2));
+
+        var result = service.getHousingSummary();
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).houseId()).isEqualTo(1L);
+        assertThat(result.get(0).currentOccupants()).isEqualTo(2);
+        assertThat(result.get(0).availableSpots()).isEqualTo(2);
+        assertThat(result.get(0).residents()).hasSize(2);
+        assertThat(result.get(0).residents().get(1).preferredName()).isEqualTo("Bobby");
+        assertThat(result.get(1).houseId()).isEqualTo(2L);
+        assertThat(result.get(1).currentOccupants()).isZero();
+        assertThat(result.get(1).availableSpots()).isEqualTo(2);
+        assertThat(result.get(1).residents()).isEmpty();
+    }
 
     private Employee buildEmployee(String id, Long userId, String firstName, String lastName) {
         Employee e = new Employee();
