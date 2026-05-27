@@ -3,6 +3,7 @@ package bf.backend.employee_service.controller;
 import bf.backend.employee_service.dto.response.ApplicationTrackingItem;
 import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
 import bf.backend.employee_service.dto.response.HouseOccupancyResponse;
+import bf.backend.employee_service.dto.response.HrHouseSummaryResponse;
 import bf.backend.employee_service.dto.response.PageResponse;
 import bf.backend.employee_service.service.HrEmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -89,5 +90,13 @@ public class HrController {
     @ApiResponse(responseCode = "403", description = "HR role required")
     public ResponseEntity<List<HouseOccupancyResponse>> getAvailableHouses() {
         return ResponseEntity.ok(hrEmployeeService.getAvailableHouses());
+    }
+
+    @GetMapping("/housing/summary")
+    @Operation(summary = "List all houses with current occupants and resident details")
+    @ApiResponse(responseCode = "200", description = "House summaries returned with resident lists")
+    @ApiResponse(responseCode = "403", description = "HR role required")
+    public ResponseEntity<List<HrHouseSummaryResponse>> getHousingSummary() {
+        return ResponseEntity.ok(hrEmployeeService.getHousingSummary());
     }
 }
