@@ -82,6 +82,11 @@ public class OnboardingServiceImpl implements OnboardingService {
                     return employeeRepository.save(e);
                 });
 
+        if (userEmail != null && (employee.getEmail() == null || employee.getEmail().endsWith("@onboarding.local"))) {
+            employee.setEmail(userEmail);
+            employeeRepository.save(employee);
+        }
+
         OnboardingApplication application = onboardingApplicationRepository
                 .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
                 .orElseGet(() -> onboardingApplicationRepository.save(
