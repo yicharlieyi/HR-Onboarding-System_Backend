@@ -20,6 +20,7 @@ public final class OnboardingMapper {
         return new OnboardingApplicationResponse(
                 app.getId(),
                 app.getEmployeeId(),
+                app.getApplicationWorkflowId(),
                 app.getStatus(),
                 app.getHrFeedback(),
                 app.getSubmittedAt(),

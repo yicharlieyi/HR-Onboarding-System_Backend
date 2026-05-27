@@ -1,6 +1,10 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.client.ApplicationServiceClient;
+import bf.backend.employee_service.dto.request.ApplicationDocumentMetadataRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.ApplicationServiceDataResponse;
+import bf.backend.employee_service.dto.response.ApplicationWorkflowResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
@@ -46,6 +50,7 @@ class VisaStatusServiceImplTest {
     @Mock private PersonalDocumentRepository personalDocumentRepository;
     @Mock private FileStorageService fileStorageService;
     @Mock private EmployeeEventPublisher employeeEventPublisher;
+    @Mock private ApplicationServiceClient applicationServiceClient;
 
     @InjectMocks
     private VisaStatusServiceImpl service;
@@ -179,6 +184,43 @@ class VisaStatusServiceImplTest {
         ArgumentCaptor<VisaWorkflowEvent> captor = ArgumentCaptor.forClass(VisaWorkflowEvent.class);
         verify(employeeEventPublisher).publishVisaWorkflowEvent(captor.capture());
         assertThat(captor.getValue().eventType()).isEqualTo("I20_UPLOADED");
+    }
+
+    @Test
+    void uploadStemOptDocument_i20_createsWorkflowAndSyncsDocumentMetadata() {
+        MockMultipartFile file = new MockMultipartFile("file", "i20.pdf", "application/pdf", new byte[10]);
+        String s3Key = "visa/stem-opt/10/uuid-i20.pdf";
+
+        when(employeeRepository.findByUserId(USER_ID)).thenReturn(Optional.of(employee));
+        when(visaStatusRepository.findByEmployeeIdAndActiveFlagTrue(EMPLOYEE_ID))
+                .thenReturn(Optional.of(stemOptVisa));
+        when(personalDocumentRepository.existsByEmployeeIdAndApplicationTypeAndDocumentType(
+                EMPLOYEE_ID, STEM_OPT_TYPE, DocumentType.I_983)).thenReturn(true);
+        when(applicationServiceClient.getApplicationsByEmployeeIdAndType(USER_ID, "OPT_STEM"))
+                .thenReturn(new ApplicationServiceDataResponse<>("ok", List.of()));
+        when(applicationServiceClient.createApplication(any()))
+                .thenReturn(new ApplicationServiceDataResponse<>("created",
+                        new ApplicationWorkflowResponse(
+                                77, USER_ID, null, null, "Open", "I983_DOWNLOADED", null, "OPT_STEM")));
+        when(fileStorageService.upload(any(), anyString())).thenReturn(s3Key);
+        when(personalDocumentRepository.save(any())).thenAnswer(inv -> {
+            PersonalDocument doc = inv.getArgument(0);
+            doc.setId("doc-i20");
+            return doc;
+        });
+        when(visaStatusRepository.save(stemOptVisa)).thenReturn(stemOptVisa);
+
+        service.uploadStemOptDocument(StemOptStep.I_20, file, null, null);
+
+        ArgumentCaptor<ApplicationDocumentMetadataRequest> metadataCaptor =
+                ArgumentCaptor.forClass(ApplicationDocumentMetadataRequest.class);
+        verify(applicationServiceClient).createDocumentMetadata(metadataCaptor.capture());
+        ApplicationDocumentMetadataRequest metadata = metadataCaptor.getValue();
+        assertThat(metadata.getApplicationId()).isEqualTo(77);
+        assertThat(metadata.getType()).isEqualTo("I_20");
+        assertThat(metadata.getPath()).isEqualTo(s3Key);
+        assertThat(metadata.getSourceDocumentId()).isEqualTo("doc-i20");
+        assertThat(metadata.getTitle()).isEqualTo("I-20");
     }
 
     @Test
