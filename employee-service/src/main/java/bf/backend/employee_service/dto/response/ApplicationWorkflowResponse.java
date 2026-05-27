@@ -1,7 +1,10 @@
 package bf.backend.employee_service.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.time.LocalDateTime;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record ApplicationWorkflowResponse(
         Integer id,
         Long employeeId,
