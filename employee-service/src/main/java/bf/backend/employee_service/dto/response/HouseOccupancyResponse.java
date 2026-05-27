@@ -7,5 +7,7 @@ public record HouseOccupancyResponse(
         int currentOccupants,
         int availableSpots,
         Long landlordId,
-        String landlordName
+        String landlordName,
+        String landlordEmail,
+        String landlordPhone
 ) {}

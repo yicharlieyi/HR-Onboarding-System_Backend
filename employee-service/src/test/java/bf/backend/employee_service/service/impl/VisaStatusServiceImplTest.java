@@ -8,7 +8,7 @@ import bf.backend.employee_service.dto.response.ApplicationWorkflowResponse;
 import bf.backend.employee_service.entity.*;
 import bf.backend.employee_service.exception.ResourceNotFoundException;
 import bf.backend.employee_service.exception.ValidationException;
-import bf.backend.employee_service.kafka.event.NotificationEvent;
+import bf.backend.employee_service.kafka.event.EmailEvent;
 import bf.backend.employee_service.kafka.event.VisaWorkflowEvent;
 import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.repository.EmployeeRepository;
@@ -164,7 +164,7 @@ class VisaStatusServiceImplTest {
         service.uploadStemOptDocument(StemOptStep.I_983, file, null, null);
 
         verify(employeeEventPublisher, never()).publishVisaWorkflowEvent(any());
-        verify(employeeEventPublisher).publishNotificationEvent(any(NotificationEvent.class));
+        verify(employeeEventPublisher).publishEmailEvent(any(EmailEvent.class));
     }
 
     @Test
@@ -287,9 +287,9 @@ class VisaStatusServiceImplTest {
         verify(employeeEventPublisher).publishVisaWorkflowEvent(wfCaptor.capture());
         assertThat(wfCaptor.getValue().eventType()).isEqualTo("STEM_OPT_APPROVED");
 
-        ArgumentCaptor<NotificationEvent> nCaptor = ArgumentCaptor.forClass(NotificationEvent.class);
-        verify(employeeEventPublisher).publishNotificationEvent(nCaptor.capture());
-        assertThat(nCaptor.getValue().notificationType()).isEqualTo("STEM_OPT_APPROVED");
+        ArgumentCaptor<EmailEvent> emailCaptor = ArgumentCaptor.forClass(EmailEvent.class);
+        verify(employeeEventPublisher).publishEmailEvent(emailCaptor.capture());
+        assertThat(emailCaptor.getValue().subject()).isEqualTo("Your OPT STEM application has been approved");
     }
 
     @Test

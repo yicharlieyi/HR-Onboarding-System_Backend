@@ -5,5 +5,7 @@ public record HouseInfo(
         String address,
         Integer maxOccupant,
         Long landlordId,
-        String landlordName
+        String landlordName,
+        String landlordEmail,
+        String landlordPhone
 ) {}

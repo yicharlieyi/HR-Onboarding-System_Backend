@@ -10,5 +10,7 @@ public record HrHouseSummaryResponse(
         int availableSpots,
         Long landlordId,
         String landlordName,
+        String landlordEmail,
+        String landlordPhone,
         List<HrHouseResidentResponse> residents
 ) {}
