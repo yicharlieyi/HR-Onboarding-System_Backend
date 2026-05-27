@@ -13,11 +13,13 @@ import bf.backend.employee_service.kafka.event.NotificationEvent;
 import bf.backend.employee_service.kafka.producer.EmployeeEventPublisher;
 import bf.backend.employee_service.mapper.*;
 import bf.backend.employee_service.repository.*;
+import bf.backend.employee_service.service.FileStorageService;
 import bf.backend.employee_service.service.OnboardingService;
 import bf.backend.employee_service.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -35,6 +37,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final PersonalDocumentRepository personalDocumentRepository;
     private final VisaStatusRepository visaStatusRepository;
     private final EmployeeEventPublisher employeeEventPublisher;
+    private final FileStorageService fileStorageService;
 
     // ── queries ──────────────────────────────────────────────────────────────
 
@@ -214,10 +217,18 @@ public class OnboardingServiceImpl implements OnboardingService {
                 .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
                 .orElse(null);
 
-        return EmployeeMapper.toHrOnboardingProfile(employee, activeVisa, documents, application);
+        String resolvedAvatarUrl = resolveAvatarUrl(employee.getAvatarUrl());
+        return EmployeeMapper.toHrOnboardingProfile(employee, resolvedAvatarUrl, activeVisa, documents, application);
     }
 
     // ── private helpers ───────────────────────────────────────────────────────
+
+    private String resolveAvatarUrl(String avatarUrl) {
+        if (avatarUrl != null && !avatarUrl.startsWith("/") && !avatarUrl.startsWith("http")) {
+            return fileStorageService.generatePresignedDownloadUrl(avatarUrl, Duration.ofHours(1));
+        }
+        return avatarUrl;
+    }
 
     private Employee findEmployeeByCurrentUser() {
         Long userId = SecurityUtils.getCurrentUserId();
