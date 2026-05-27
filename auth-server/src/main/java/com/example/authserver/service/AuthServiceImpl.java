@@ -134,6 +134,7 @@ public class AuthServiceImpl implements AuthService, UserDetailsService {
         return AuthUserDetail.builder()
                 .id(user.getId().longValue())
                 .username(user.getUsername())
+                .email(user.getEmail())
                 .password(user.getPassword())
                 .enabled(user.getActiveFlag() == 1)
                 .accountNonExpired(true)

@@ -65,13 +65,15 @@ public class OnboardingServiceImpl implements OnboardingService {
     public OnboardingApplicationResponse startApplication() {
         Long userId = SecurityUtils.getCurrentUserId();
 
+        String userEmail = SecurityUtils.getCurrentUserEmail();
+
         Employee employee = employeeRepository.findByUserId(userId)
                 .orElseGet(() -> {
                     Employee e = new Employee();
                     e.setUserId(userId);
                     e.setFirstName("PENDING");
                     e.setLastName("ONBOARDING");
-                    e.setEmail("pending_" + userId + "@onboarding.local");
+                    e.setEmail(userEmail != null ? userEmail : "pending_" + userId + "@onboarding.local");
                     e.setCitizenshipStatus(CitizenshipStatus.CITIZEN);
                     return employeeRepository.save(e);
                 });

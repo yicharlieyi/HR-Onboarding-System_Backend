@@ -10,7 +10,7 @@
         <module name="api-gateway" />
         <module name="discovery" />
       </profile>
-      <profile name="Annotation profile for housing-service" enabled="true">
+      <profile name="Annotation profile for config-server" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -22,6 +22,15 @@
         <module name="auth-server" />
         <module name="email-service" />
         <module name="eureka-server" />
+      </profile>
+      <profile name="Annotation profile for housing-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
         <module name="housing-service" />
         <module name="employee-service" />
       </profile>

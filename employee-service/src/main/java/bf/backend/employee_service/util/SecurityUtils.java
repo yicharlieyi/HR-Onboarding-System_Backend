@@ -16,6 +16,13 @@ public class SecurityUtils {
         return Long.parseLong(auth.getPrincipal().toString());
     }
 
+    public static String getCurrentUserEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return null;
+        Object creds = auth.getCredentials();
+        return creds instanceof String ? (String) creds : null;
+    }
+
     public static String getCurrentUserRole() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getAuthorities() == null) {

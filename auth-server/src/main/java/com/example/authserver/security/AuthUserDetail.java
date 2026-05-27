@@ -13,6 +13,7 @@ import java.util.List;
 public class AuthUserDetail implements UserDetails {
     private Long id;
     private String username;
+    private String email;
     private String password;
     private boolean accountNonExpired;
     private boolean accountNonLocked;
