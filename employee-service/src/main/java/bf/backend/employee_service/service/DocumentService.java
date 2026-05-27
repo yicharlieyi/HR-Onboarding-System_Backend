@@ -20,6 +20,8 @@ public interface DocumentService {
 
     String getPresignedUrl(String documentId);
 
+    String getTemplatePresignedUrl(String templateKey);
+
     DocumentResponse addHrComment(String documentId, String comment);
 
     void deleteDocument(String documentId);

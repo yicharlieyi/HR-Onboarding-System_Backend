@@ -28,6 +28,7 @@ import java.util.Set;
 public class DocumentServiceImpl implements DocumentService {
 
     private static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
+    private static final String TEMPLATE_PREFIX = "templates/";
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
             "application/pdf", "image/jpeg", "image/png");
 
@@ -105,6 +106,12 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
+    public String getTemplatePresignedUrl(String templateKey) {
+        String normalizedKey = normalizeTemplateKey(templateKey);
+        return fileStorageService.generatePresignedDownloadUrl(normalizedKey, Duration.ofMinutes(15));
+    }
+
+    @Override
     public DocumentResponse addHrComment(String documentId, String comment) {
         PersonalDocument doc = personalDocumentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + documentId));
@@ -150,5 +157,24 @@ public class DocumentServiceImpl implements DocumentService {
             throw new ValidationException(
                     "Unsupported file type '" + contentType + "'. Only PDF, JPG, and PNG are allowed.");
         }
+    }
+
+    private static String normalizeTemplateKey(String templateKey) {
+        if (templateKey == null || templateKey.isBlank()) {
+            throw new ValidationException("Template key is required.");
+        }
+
+        String normalizedKey = templateKey.trim();
+        while (normalizedKey.startsWith("/")) {
+            normalizedKey = normalizedKey.substring(1);
+        }
+
+        if (!normalizedKey.startsWith(TEMPLATE_PREFIX)
+                || normalizedKey.contains("..")
+                || normalizedKey.endsWith("/")) {
+            throw new ValidationException("Invalid template key: " + templateKey);
+        }
+
+        return normalizedKey;
     }
 }
