@@ -8,6 +8,7 @@ import java.util.List;
 public record OnboardingApplicationResponse(
         String id,
         String employeeId,
+        Integer applicationWorkflowId,
         ApplicationStatus status,
         String hrFeedback,
         LocalDateTime submittedAt,

@@ -27,6 +27,8 @@ public class OnboardingApplication {
     @Indexed
     private String employeeId;
 
+    private Integer applicationWorkflowId;
+
     private ApplicationStatus status = ApplicationStatus.NOT_STARTED;
     private String hrFeedback;
     private LocalDateTime submittedAt;

@@ -1,8 +1,12 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.client.ApplicationServiceClient;
 import bf.backend.employee_service.dto.request.AddCommentRequest;
+import bf.backend.employee_service.dto.request.ApplicationWorkflowRequest;
 import bf.backend.employee_service.dto.request.OnboardingApplicationRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.ApplicationServiceDataResponse;
+import bf.backend.employee_service.dto.response.ApplicationWorkflowResponse;
 import bf.backend.employee_service.dto.response.ApplicationCommentResponse;
 import bf.backend.employee_service.dto.response.HrOnboardingProfileResponse;
 import bf.backend.employee_service.dto.response.OnboardingApplicationResponse;
@@ -38,6 +42,7 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final VisaStatusRepository visaStatusRepository;
     private final EmployeeEventPublisher employeeEventPublisher;
     private final FileStorageService fileStorageService;
+    private final ApplicationServiceClient applicationServiceClient;
 
     // ── queries ──────────────────────────────────────────────────────────────
 
@@ -82,6 +87,8 @@ public class OnboardingServiceImpl implements OnboardingService {
                 .findFirstByEmployeeIdOrderByCreatedAtDesc(employee.getId())
                 .orElseGet(() -> onboardingApplicationRepository.save(
                         OnboardingMapper.newApplication(employee)));
+
+        ensureApplicationWorkflow(employee, application);
 
         return OnboardingMapper.toResponse(application);
     }
@@ -238,6 +245,55 @@ public class OnboardingServiceImpl implements OnboardingService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No employee profile found for current user. "
                                 + "Call POST /employee/onboarding/start first."));
+    }
+
+    private void ensureApplicationWorkflow(Employee employee, OnboardingApplication application) {
+        if (application.getApplicationWorkflowId() != null || employee.getUserId() == null) {
+            return;
+        }
+
+        Integer workflowId = findOpenOnboardingWorkflowId(employee.getUserId());
+        if (workflowId == null) {
+            workflowId = createOnboardingWorkflow(employee.getUserId());
+        }
+
+        if (workflowId != null) {
+            application.setApplicationWorkflowId(workflowId);
+            onboardingApplicationRepository.save(application);
+        }
+    }
+
+    private Integer findOpenOnboardingWorkflowId(Long userId) {
+        try {
+            ApplicationServiceDataResponse<List<ApplicationWorkflowResponse>> response =
+                    applicationServiceClient.getApplicationsByEmployeeIdAndType(userId, "ONBOARDING");
+            if (response == null || response.data() == null) {
+                return null;
+            }
+
+            return response.data()
+                    .stream()
+                    .filter(workflow -> workflow.id() != null)
+                    .filter(workflow -> !"Completed".equalsIgnoreCase(workflow.status()))
+                    .findFirst()
+                    .map(ApplicationWorkflowResponse::id)
+                    .orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Integer createOnboardingWorkflow(Long userId) {
+        try {
+            ApplicationServiceDataResponse<ApplicationWorkflowResponse> response =
+                    applicationServiceClient.createApplication(ApplicationWorkflowRequest.builder()
+                            .employeeId(userId)
+                            .applicationType("ONBOARDING")
+                            .build());
+            return response == null || response.data() == null ? null : response.data().id();
+        } catch (Exception e) {
+            return findOpenOnboardingWorkflowId(userId);
+        }
     }
 
     private void validateRequiredDocuments(Employee employee, OnboardingApplicationRequest req) {

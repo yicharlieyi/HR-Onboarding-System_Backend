@@ -1,6 +1,11 @@
 package bf.backend.employee_service.service.impl;
 
+import bf.backend.employee_service.client.ApplicationServiceClient;
+import bf.backend.employee_service.dto.request.ApplicationDocumentMetadataRequest;
+import bf.backend.employee_service.dto.request.ApplicationWorkflowRequest;
 import bf.backend.employee_service.dto.request.ReviewApplicationRequest;
+import bf.backend.employee_service.dto.response.ApplicationServiceDataResponse;
+import bf.backend.employee_service.dto.response.ApplicationWorkflowResponse;
 import bf.backend.employee_service.dto.response.DocumentResponse;
 import bf.backend.employee_service.dto.response.StemOptProgressResponse;
 import bf.backend.employee_service.dto.response.VisaSummaryResponse;
@@ -36,12 +41,14 @@ import java.util.stream.Collectors;
 public class VisaStatusServiceImpl implements VisaStatusService {
 
     private static final String STEM_OPT_TYPE = "VISA_STEM_OPT";
+    private static final String OPT_STEM_APPLICATION_TYPE = "OPT_STEM";
 
     private final EmployeeRepository employeeRepository;
     private final VisaStatusRepository visaStatusRepository;
     private final PersonalDocumentRepository personalDocumentRepository;
     private final FileStorageService fileStorageService;
     private final EmployeeEventPublisher employeeEventPublisher;
+    private final ApplicationServiceClient applicationServiceClient;
 
     // ── employee queries ──────────────────────────────────────────────────────
 
@@ -113,6 +120,7 @@ public class VisaStatusServiceImpl implements VisaStatusService {
         }
 
         validateStepOrder(step, employee.getId());
+        Integer applicationWorkflowId = ensureOptStemWorkflow(employee);
 
         String s3Key = fileStorageService.upload(
                 file, "visa/stem-opt/" + employee.getId());
@@ -123,7 +131,9 @@ public class VisaStatusServiceImpl implements VisaStatusService {
         doc.setS3Key(s3Key);
         doc.setTitle(step.name() + " document");
         doc.setApplicationType(STEM_OPT_TYPE);
-        personalDocumentRepository.save(doc);
+        PersonalDocument savedDocument = personalDocumentRepository.save(doc);
+
+        syncStemOptDocumentMetadata(applicationWorkflowId, step, s3Key, savedDocument);
 
         if (step == StemOptStep.OPT_EAD && eadStartDate != null && eadEndDate != null) {
             activeVisa.setStartDate(eadStartDate);
@@ -273,6 +283,84 @@ public class VisaStatusServiceImpl implements VisaStatusService {
             throw new ValidationException(
                     "Cannot upload " + step.name() + " before " + prev.name() + " has been submitted.");
         }
+    }
+
+    private Integer ensureOptStemWorkflow(Employee employee) {
+        if (employee.getUserId() == null) {
+            return null;
+        }
+
+        Integer workflowId = findOpenApplicationWorkflowId(employee.getUserId(), OPT_STEM_APPLICATION_TYPE);
+        if (workflowId == null) {
+            workflowId = createApplicationWorkflow(employee.getUserId(), OPT_STEM_APPLICATION_TYPE);
+        }
+
+        return workflowId;
+    }
+
+    private Integer findOpenApplicationWorkflowId(Long userId, String applicationType) {
+        try {
+            ApplicationServiceDataResponse<List<ApplicationWorkflowResponse>> response =
+                    applicationServiceClient.getApplicationsByEmployeeIdAndType(userId, applicationType);
+            if (response == null || response.data() == null) {
+                return null;
+            }
+
+            return response.data()
+                    .stream()
+                    .filter(workflow -> workflow.id() != null)
+                    .filter(workflow -> !"Completed".equalsIgnoreCase(workflow.status()))
+                    .findFirst()
+                    .map(ApplicationWorkflowResponse::id)
+                    .orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Integer createApplicationWorkflow(Long userId, String applicationType) {
+        try {
+            ApplicationServiceDataResponse<ApplicationWorkflowResponse> response =
+                    applicationServiceClient.createApplication(ApplicationWorkflowRequest.builder()
+                            .employeeId(userId)
+                            .applicationType(applicationType)
+                            .build());
+            return response == null || response.data() == null ? null : response.data().id();
+        } catch (Exception e) {
+            return findOpenApplicationWorkflowId(userId, applicationType);
+        }
+    }
+
+    private void syncStemOptDocumentMetadata(Integer applicationWorkflowId, StemOptStep step,
+                                             String s3Key, PersonalDocument savedDocument) {
+        if (applicationWorkflowId == null) {
+            return;
+        }
+
+        try {
+            applicationServiceClient.createDocumentMetadata(
+                    ApplicationDocumentMetadataRequest.builder()
+                            .applicationId(applicationWorkflowId)
+                            .type(step.name())
+                            .isRequired(1)
+                            .path(s3Key)
+                            .sourceDocumentId(savedDocument.getId())
+                            .title(titleForStemOptStep(step))
+                            .build()
+            );
+        } catch (Exception e) {
+            System.err.println("Failed to sync STEM OPT document metadata to Application Service. applicationId="
+                    + applicationWorkflowId + ", step=" + step.name());
+        }
+    }
+
+    private static String titleForStemOptStep(StemOptStep step) {
+        return switch (step) {
+            case I_983 -> "I-983 Form";
+            case I_20 -> "I-20";
+            case OPT_RECEIPT -> "OPT STEM Receipt";
+            case OPT_EAD -> "OPT STEM EAD";
+        };
     }
 
     private static StemOptStep computeCurrentStep(Set<DocumentType> uploaded) {

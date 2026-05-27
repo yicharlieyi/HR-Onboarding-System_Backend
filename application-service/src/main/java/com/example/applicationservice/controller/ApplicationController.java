@@ -76,7 +76,7 @@ public class ApplicationController {
             summary = "Get application workflows by employee and application type",
             description = "Returns workflow records filtered by Auth userId stored in employeeId and application type, such as ONBOARDING or OPT_STEM."
     )
-    @PreAuthorize("hasRole('HR')")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
     @GetMapping("/employee/{employeeId}/application-type/{applicationType}")
     public ResponseEntity<DataResponse> getApplicationsByEmployeeIdAndType(@PathVariable Long employeeId,
                     @PathVariable String applicationType) {
