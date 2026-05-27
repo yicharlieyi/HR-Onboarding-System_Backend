@@ -1,6 +1,7 @@
 package bf.backend.employee_service.controller;
 
-import bf.backend.employee_service.dto.response.EmployeeSummaryResponse;
+import bf.backend.employee_service.dto.response.HouseDetailResponse;
+import bf.backend.employee_service.dto.response.HouseResidentResponse;
 import bf.backend.employee_service.service.EmployeeHousingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -24,7 +25,13 @@ public class EmployeeHousingController {
 
     @GetMapping("/residents/me")
     @Operation(summary = "Get residents living in the same house as current employee")
-    public ResponseEntity<List<EmployeeSummaryResponse>> getMyHouseResidents() {
+    public ResponseEntity<List<HouseResidentResponse>> getMyHouseResidents() {
         return ResponseEntity.ok(employeeHousingService.getMyHouseResidents());
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Get current employee house detail with residents")
+    public ResponseEntity<HouseDetailResponse> getMyHouseDetail() {
+        return ResponseEntity.ok(employeeHousingService.getMyHouseDetail());
     }
 }
