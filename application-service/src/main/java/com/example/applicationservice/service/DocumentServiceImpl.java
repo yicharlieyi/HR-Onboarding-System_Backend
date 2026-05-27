@@ -4,6 +4,7 @@ import com.example.applicationservice.domain.ApplicationWorkFlow;
 import com.example.applicationservice.domain.DigitalDocument;
 import com.example.applicationservice.dto.request.DocumentUploadRequest;
 import com.example.applicationservice.dto.response.DocumentResponse;
+import com.example.applicationservice.dto.response.DocumentTemplateResponse;
 import com.example.applicationservice.exception.ApplicationNotFoundException;
 import com.example.applicationservice.exception.DocumentNotFoundException;
 import com.example.applicationservice.exception.RequiredDocumentMissingException;
@@ -111,6 +112,14 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RequiredDocumentMissingException(
                     "Some required documents are missing for application: " + applicationId);
         }
+    }
+
+    @Override
+    public List<DocumentTemplateResponse> getDocumentTemplates(String applicationType) {
+        return DocumentTemplateCatalog.forApplicationType(applicationType)
+                .stream()
+                .map(DocumentTemplateCatalog.TemplateSpec::toResponse)
+                .toList();
     }
 
     private Long getCurrentUserId() {

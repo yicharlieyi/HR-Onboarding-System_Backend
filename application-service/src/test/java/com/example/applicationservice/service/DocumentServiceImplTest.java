@@ -4,6 +4,7 @@ import com.example.applicationservice.domain.ApplicationWorkFlow;
 import com.example.applicationservice.domain.DigitalDocument;
 import com.example.applicationservice.dto.request.DocumentUploadRequest;
 import com.example.applicationservice.dto.response.DocumentResponse;
+import com.example.applicationservice.dto.response.DocumentTemplateResponse;
 import com.example.applicationservice.exception.ApplicationNotFoundException;
 import com.example.applicationservice.exception.DocumentNotFoundException;
 import com.example.applicationservice.exception.RequiredDocumentMissingException;
@@ -157,6 +158,30 @@ class DocumentServiceImplTest {
         assertThat(response).hasSize(1);
         assertThat(response.get(0).getApplicationId()).isEqualTo(10);
         assertThat(response.get(0).getType()).isEqualTo("I_20");
+    }
+
+    @Test
+    void getDocumentTemplates_returnsOnboardingTemplates() {
+        List<DocumentTemplateResponse> response = documentService.getDocumentTemplates(" onboarding ");
+
+        assertThat(response).extracting(DocumentTemplateResponse::getType)
+                .containsExactly("W4", "I9", "COMPANY_POLICY", "DIRECT_DEPOSIT");
+        assertThat(response).extracting(DocumentTemplateResponse::getApplicationType)
+                .containsOnly("ONBOARDING");
+        assertThat(response).filteredOn(DocumentTemplateResponse::getType, "W4")
+                .singleElement()
+                .satisfies(template -> {
+                    assertThat(template.getTitle()).isEqualTo("W-4 Form");
+                    assertThat(template.getIsRequired()).isEqualTo(1);
+                    assertThat(template.getPath()).isEqualTo("/fw4.pdf");
+                });
+    }
+
+    @Test
+    void getDocumentTemplates_returnsEmptyListForUnsupportedApplicationType() {
+        List<DocumentTemplateResponse> response = documentService.getDocumentTemplates("OPT_STEM");
+
+        assertThat(response).isEmpty();
     }
 
     @Test

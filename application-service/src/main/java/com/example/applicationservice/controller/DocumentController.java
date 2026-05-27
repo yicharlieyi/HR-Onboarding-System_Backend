@@ -3,6 +3,7 @@ package com.example.applicationservice.controller;
 import com.example.applicationservice.dto.request.DocumentUploadRequest;
 import com.example.applicationservice.dto.response.DataResponse;
 import com.example.applicationservice.dto.response.DocumentResponse;
+import com.example.applicationservice.dto.response.DocumentTemplateResponse;
 import com.example.applicationservice.service.DocumentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +25,21 @@ import java.util.List;
 public class DocumentController {
 
     private final DocumentService documentService;
+
+    // Employee + HR: get backend-managed template documents
+    @Operation(
+            summary = "Get template documents by application type",
+            description = "Returns required/optional template documents such as W4, I9, COMPANY_POLICY, and DIRECT_DEPOSIT."
+    )
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
+    @GetMapping("/templates")
+    public ResponseEntity<DataResponse> getDocumentTemplates(@RequestParam String applicationType) {
+        List<DocumentTemplateResponse> response = documentService.getDocumentTemplates(applicationType);
+        return ResponseEntity.ok(DataResponse.builder()
+                .message("Document templates retrieved successfully")
+                .data(response)
+                .build());
+    }
 
     // Employee: upload a document
     @Operation(

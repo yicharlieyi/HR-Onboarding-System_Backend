@@ -2,6 +2,7 @@ package com.example.applicationservice.service;
 
 import com.example.applicationservice.dto.request.DocumentUploadRequest;
 import com.example.applicationservice.dto.response.DocumentResponse;
+import com.example.applicationservice.dto.response.DocumentTemplateResponse;
 
 import java.util.List;
 
@@ -26,4 +27,7 @@ public interface DocumentService {
 
     // Employee: check all required documents before submission
     void checkRequiredDocuments(Integer applicationId);
+
+    // Employee + HR: get backend-managed template documents for an application type
+    List<DocumentTemplateResponse> getDocumentTemplates(String applicationType);
 }
