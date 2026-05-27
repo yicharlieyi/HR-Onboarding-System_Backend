@@ -214,14 +214,14 @@ public class ApplicationServiceImpl implements ApplicationService {
         List<DigitalDocument> documents = List.of(
                 buildOnboardingDocument(
                         application,
-                        "w4",
+                        "W4",
                         "W-4 Form",
                         1,
                         "Required onboarding tax form"
                 ),
                 buildOnboardingDocument(
                         application,
-                        "i9",
+                        "I9",
                         "I-9 Form",
                         1,
                         "Required employment eligibility verification form"

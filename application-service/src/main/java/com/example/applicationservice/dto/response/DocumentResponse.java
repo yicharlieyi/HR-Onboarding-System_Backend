@@ -13,6 +13,7 @@ public class DocumentResponse {
     private String type;
     private Integer isRequired;
     private String path;
+    private String sourceDocumentId;
     private String description;
     private String title;
 }

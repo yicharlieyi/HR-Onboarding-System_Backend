@@ -31,18 +31,20 @@ public class DocumentServiceImpl implements DocumentService {
         ApplicationWorkFlow application = applicationRepository.findById(request.getApplicationId())
                 .orElseThrow(() -> new ApplicationNotFoundException(
                         "Application not found with id: " + request.getApplicationId()));
+        String normalizedType = normalizeType(request.getType());
 
         DigitalDocument document = documentRepository
-                .findFirstByApplicationWorkFlowIdAndType(request.getApplicationId(), request.getType())
+                .findFirstByApplicationWorkFlowIdAndType(request.getApplicationId(), normalizedType)
                 .orElseGet(() -> DigitalDocument.builder()
                         .applicationWorkFlow(application)
-                        .type(request.getType())
+                        .type(normalizedType)
                         .build());
 
         document.setApplicationWorkFlow(application);
-        document.setType(request.getType());
+        document.setType(normalizedType);
         document.setIsRequired(request.getIsRequired());
         document.setPath(request.getPath());
+        document.setSourceDocumentId(request.getSourceDocumentId());
         document.setDescription(request.getDescription());
         document.setTitle(request.getTitle());
 
@@ -67,7 +69,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     public List<DocumentResponse> getDocumentsByApplicationIdAndType(Integer applicationId, String type) {
-        return documentRepository.findByApplicationWorkFlowIdAndType(applicationId, type)
+        return documentRepository.findByApplicationWorkFlowIdAndType(applicationId, normalizeType(type))
                 .stream()
                 .map(this::toDocumentResponse)
                 .collect(Collectors.toList());
@@ -117,6 +119,10 @@ public class DocumentServiceImpl implements DocumentService {
         return userDetail.getUserId();
     }
 
+    private String normalizeType(String type) {
+        return type == null ? null : type.trim().toUpperCase();
+    }
+
     private DocumentResponse toDocumentResponse(DigitalDocument document) {
         return DocumentResponse.builder()
                 .id(document.getId())
@@ -124,6 +130,7 @@ public class DocumentServiceImpl implements DocumentService {
                 .type(document.getType())
                 .isRequired(document.getIsRequired())
                 .path(document.getPath())
+                .sourceDocumentId(document.getSourceDocumentId())
                 .description(document.getDescription())
                 .title(document.getTitle())
                 .build();

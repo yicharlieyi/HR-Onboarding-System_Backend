@@ -43,26 +43,33 @@ class DocumentServiceImplTest {
         ApplicationWorkFlow application = application(10);
         DocumentUploadRequest request = DocumentUploadRequest.builder()
                 .applicationId(application.getId())
-                .type("WORK_AUTHORIZATION")
+                .type(" work_auth ")
                 .isRequired(1)
                 .path("s3://bucket/work-auth.pdf")
+                .sourceDocumentId("personal-doc-123")
                 .title("Work Authorization")
                 .description("EAD card")
                 .build();
-        DigitalDocument savedDocument = document(20, application, request.getType(), request.getIsRequired());
+        DigitalDocument savedDocument = document(20, application, "WORK_AUTH", request.getIsRequired());
+        savedDocument.setSourceDocumentId(request.getSourceDocumentId());
 
         when(applicationRepository.findById(application.getId())).thenReturn(Optional.of(application));
+        when(documentRepository.findFirstByApplicationWorkFlowIdAndType(application.getId(), "WORK_AUTH"))
+                .thenReturn(Optional.empty());
         when(documentRepository.save(any(DigitalDocument.class))).thenReturn(savedDocument);
 
         DocumentResponse response = documentService.createDocumentMetadata(request);
 
         assertThat(response.getId()).isEqualTo(20);
         assertThat(response.getApplicationId()).isEqualTo(10);
-        assertThat(response.getType()).isEqualTo("WORK_AUTHORIZATION");
+        assertThat(response.getType()).isEqualTo("WORK_AUTH");
+        assertThat(response.getSourceDocumentId()).isEqualTo("personal-doc-123");
 
         ArgumentCaptor<DigitalDocument> captor = ArgumentCaptor.forClass(DigitalDocument.class);
         verify(documentRepository).save(captor.capture());
         assertThat(captor.getValue().getApplicationWorkFlow()).isSameAs(application);
+        assertThat(captor.getValue().getType()).isEqualTo("WORK_AUTH");
+        assertThat(captor.getValue().getSourceDocumentId()).isEqualTo("personal-doc-123");
         assertThat(captor.getValue().getTitle()).isEqualTo("Work Authorization");
     }
 
@@ -70,7 +77,7 @@ class DocumentServiceImplTest {
     void uploadDocument_throwsWhenApplicationIsMissing() {
         DocumentUploadRequest request = DocumentUploadRequest.builder()
                 .applicationId(99)
-                .type("WORK_AUTHORIZATION")
+                .type("WORK_AUTH")
                 .isRequired(1)
                 .path("s3://bucket/work-auth.pdf")
                 .title("Work Authorization")
@@ -123,15 +130,15 @@ class DocumentServiceImplTest {
     @Test
     void getDocumentsByApplicationIdAndType_returnsMatchingDocuments() {
         ApplicationWorkFlow application = application(10);
-        DigitalDocument document = document(20, application, "I983", 1);
+        DigitalDocument document = document(20, application, "I_983", 1);
 
-        when(documentRepository.findByApplicationWorkFlowIdAndType(application.getId(), "I983"))
+        when(documentRepository.findByApplicationWorkFlowIdAndType(application.getId(), "I_983"))
                 .thenReturn(List.of(document));
 
-        List<DocumentResponse> response = documentService.getDocumentsByApplicationIdAndType(application.getId(), "I983");
+        List<DocumentResponse> response = documentService.getDocumentsByApplicationIdAndType(application.getId(), " i_983 ");
 
         assertThat(response).hasSize(1);
-        assertThat(response.get(0).getType()).isEqualTo("I983");
+        assertThat(response.get(0).getType()).isEqualTo("I_983");
     }
 
     @Test
@@ -139,7 +146,7 @@ class DocumentServiceImplTest {
         ApplicationWorkFlow application = application(10);
         application.setEmployeeId(4L);
         application.setApplicationType("OPT_STEM");
-        DigitalDocument document = document(20, application, "I20", 1);
+        DigitalDocument document = document(20, application, "I_20", 1);
 
         when(documentRepository.findByApplicationWorkFlowEmployeeIdAndApplicationWorkFlowApplicationType(4L, "OPT_STEM"))
                 .thenReturn(List.of(document));
@@ -149,13 +156,13 @@ class DocumentServiceImplTest {
 
         assertThat(response).hasSize(1);
         assertThat(response.get(0).getApplicationId()).isEqualTo(10);
-        assertThat(response.get(0).getType()).isEqualTo("I20");
+        assertThat(response.get(0).getType()).isEqualTo("I_20");
     }
 
     @Test
     void checkRequiredDocuments_passesWhenRequiredDocumentsExist() {
         ApplicationWorkFlow application = application(10);
-        DigitalDocument document = document(20, application, "WORK_AUTHORIZATION", 1);
+        DigitalDocument document = document(20, application, "WORK_AUTH", 1);
 
         when(documentRepository.findByApplicationWorkFlowIdAndIsRequired(application.getId(), 1))
                 .thenReturn(List.of(document));

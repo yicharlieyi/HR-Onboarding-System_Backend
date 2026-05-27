@@ -28,6 +28,9 @@ public class DigitalDocument {
     @Column(name = "path", nullable = false)
     private String path;
 
+    @Column(name = "source_document_id")
+    private String sourceDocumentId;
+
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
