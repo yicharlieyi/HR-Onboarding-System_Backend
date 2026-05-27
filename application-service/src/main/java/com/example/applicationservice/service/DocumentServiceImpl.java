@@ -32,14 +32,19 @@ public class DocumentServiceImpl implements DocumentService {
                 .orElseThrow(() -> new ApplicationNotFoundException(
                         "Application not found with id: " + request.getApplicationId()));
 
-        DigitalDocument document = DigitalDocument.builder()
-                .applicationWorkFlow(application)
-                .type(request.getType())
-                .isRequired(request.getIsRequired())
-                .path(request.getPath())
-                .description(request.getDescription())
-                .title(request.getTitle())
-                .build();
+        DigitalDocument document = documentRepository
+                .findFirstByApplicationWorkFlowIdAndType(request.getApplicationId(), request.getType())
+                .orElseGet(() -> DigitalDocument.builder()
+                        .applicationWorkFlow(application)
+                        .type(request.getType())
+                        .build());
+
+        document.setApplicationWorkFlow(application);
+        document.setType(request.getType());
+        document.setIsRequired(request.getIsRequired());
+        document.setPath(request.getPath());
+        document.setDescription(request.getDescription());
+        document.setTitle(request.getTitle());
 
         return toDocumentResponse(documentRepository.save(document));
     }
@@ -91,9 +96,18 @@ public class DocumentServiceImpl implements DocumentService {
     public void checkRequiredDocuments(Integer applicationId) {
         List<DigitalDocument> requiredDocs = documentRepository
                 .findByApplicationWorkFlowIdAndIsRequired(applicationId, 1);
+
         if (requiredDocs.isEmpty()) {
             throw new RequiredDocumentMissingException(
                     "No required documents found for application: " + applicationId);
+        }
+
+        boolean hasMissingRequiredDocument = requiredDocs.stream()
+                .anyMatch(doc -> doc.getPath() == null || doc.getPath().isBlank());
+
+        if (hasMissingRequiredDocument) {
+            throw new RequiredDocumentMissingException(
+                    "Some required documents are missing for application: " + applicationId);
         }
     }
 

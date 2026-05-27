@@ -9,6 +9,9 @@ import com.example.applicationservice.exception.ApplicationNotFoundException;
 import com.example.applicationservice.exception.DuplicateApplicationException;
 import com.example.applicationservice.exception.InvalidApplicationStatusException;
 import com.example.applicationservice.repository.ApplicationWorkFlowRepository;
+import com.example.applicationservice.domain.DigitalDocument;
+import com.example.applicationservice.repository.DigitalDocumentRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +25,7 @@ import java.util.stream.Collectors;
 public class ApplicationServiceImpl implements ApplicationService {
 
     private final ApplicationWorkFlowRepository applicationRepository;
+    private final DigitalDocumentRepository documentRepository;
     private final EmailNotificationService emailNotificationService;
 
     @Override
@@ -45,8 +49,11 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .lastModificationDate(LocalDateTime.now())
                 .build();
 
-        return toApplicationResponse(applicationRepository.save(application));
-    }
+        ApplicationWorkFlow savedApplication = applicationRepository.save(application);
+
+        seedOnboardingDocuments(savedApplication);
+
+        return toApplicationResponse(savedApplication);    }
 
     @Override
     public ApplicationResponse getApplicationById(Integer id) {
@@ -197,6 +204,60 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .comment(application.getComment())
                 .applicationType(application.getApplicationType())
                 .documents(List.of())
+                .build();
+    }
+    private void seedOnboardingDocuments(ApplicationWorkFlow application) {
+        if (!"ONBOARDING".equalsIgnoreCase(application.getApplicationType())) {
+            return;
+        }
+
+        List<DigitalDocument> documents = List.of(
+                buildOnboardingDocument(
+                        application,
+                        "w4",
+                        "W-4 Form",
+                        1,
+                        "Required onboarding tax form"
+                ),
+                buildOnboardingDocument(
+                        application,
+                        "i9",
+                        "I-9 Form",
+                        1,
+                        "Required employment eligibility verification form"
+                ),
+                buildOnboardingDocument(
+                        application,
+                        "COMPANY_POLICY",
+                        "Company Policy Agreement",
+                        1,
+                        "Required company policy agreement"
+                ),
+                buildOnboardingDocument(
+                        application,
+                        "DIRECT_DEPOSIT",
+                        "Direct Deposit Form",
+                        0,
+                        "Direct deposit form"
+                )
+        );
+
+
+        documentRepository.saveAll(documents);
+    }
+
+    private DigitalDocument buildOnboardingDocument(ApplicationWorkFlow application,
+                                                    String type,
+                                                    String title,
+                                                    Integer isRequired,
+                                                    String description) {
+        return DigitalDocument.builder()
+                .applicationWorkFlow(application)
+                .type(type)
+                .isRequired(isRequired)
+                .path("")
+                .title(title)
+                .description(description)
                 .build();
     }
 
